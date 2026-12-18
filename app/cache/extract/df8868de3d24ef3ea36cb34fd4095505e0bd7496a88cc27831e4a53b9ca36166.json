@@ -1,0 +1,16 @@
+{
+ "pages": [
+  {
+   "n": 1,
+   "text": "LaneSure General Insurance Limited Claims Department Corporate Office, Pune\nCircular LS/CL/2025/38\nDate: 1 December 2025\nTo: All claims executives, surveyors and claims managers\nSubject: Fraud awareness\n1. Three recent claims used repair estimates on letterheads of garages that had closed. Check the garage ID\nagainst the register before approving.\n2. Report a suspected fraud to a Claims Manager. Do not tell the customer.\nHead of Claims\nLaneSure General Insurance Limited\nFictional document created for the RAGnarök hackathon. LaneSure General Insurance is not a real company.",
+   "method": "text-layer",
+   "confidence": 100.0
+  }
+ ],
+ "meta": {},
+ "warnings": [],
+ "sha256": "df8868de3d24ef3ea36cb34fd4095505e0bd7496a88cc27831e4a53b9ca36166",
+ "kind": "pdf",
+ "extractor_version": "2",
+ "name": "Circular_LS-CL-2025-38.pdf"
+}

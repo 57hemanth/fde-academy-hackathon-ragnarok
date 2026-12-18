@@ -1,0 +1,16 @@
+{
+ "pages": [
+  {
+   "n": 1,
+   "text": "# Claims Desk Weekly Bulletin, week of 26 October 2026\r\n\r\n*Internal. Fictional document created for the RAGnarök hackathon. LaneSure General Insurance is not a real company.*\r\n\r\n- Wording v4 is live for every policy that starts on or after 1 October 2026. Policies that started earlier keep the wording in force at their start date until they expire, so check the policy start date before quoting an intimation limit or a depreciation rate.\r\n- Helpline hours stay 8 AM to 10 PM, all days.\r\n",
+   "method": "text (utf-8-sig)",
+   "confidence": 100.0
+  }
+ ],
+ "meta": {},
+ "warnings": [],
+ "sha256": "a7cbe8a63e2166a8ce6e32073b35868dfc200fb9e58b43f9b39adffd92373203",
+ "kind": "text",
+ "extractor_version": "2",
+ "name": "bulletin_2026-10-26.md"
+}

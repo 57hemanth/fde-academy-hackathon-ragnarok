@@ -1,0 +1,16 @@
+{
+ "pages": [
+  {
+   "n": 1,
+   "text": "LaneSure General Insurance Limited Claims Department Corporate Office, Pune\nCircular LS/CL/2026/38\nDate: 28 October 2026\nTo: All claims executives, surveyors and claims managers\nSubject: Year-end leave\n1. Leave from 20 December 2026 to 3 January 2027 needs a Claims Manager's approval, so that the desk\nkeeps two shifts.\nHead of Claims\nLaneSure General Insurance Limited\nFictional document created for the RAGnarök hackathon. LaneSure General Insurance is not a real company.",
+   "method": "text-layer",
+   "confidence": 100.0
+  }
+ ],
+ "meta": {},
+ "warnings": [],
+ "sha256": "f18e5aa57d4fb9a79158f44b1b353421a58fd0a92287bf4c2f8bb1e880ed552c",
+ "kind": "pdf",
+ "extractor_version": "2",
+ "name": "Circular_LS-CL-2026-38.pdf"
+}

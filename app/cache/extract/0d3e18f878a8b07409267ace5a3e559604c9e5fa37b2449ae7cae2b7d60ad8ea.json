@@ -1,0 +1,18 @@
+{
+ "pages": [
+  {
+   "n": 1,
+   "text": "[0000.0s] Thank you for calling Lane-Sher General Insurance.\n[0003.6s] This call is recorded for quality.\n[0006.2s] My name is Priya.\n[0008.2s] How can I help you today?\n[0011.0s] Hi Priya.\n[0012.5s] This is Rajesh Menkha.\n[0014.6s] I'm calling about my car claim.\n[0017.1s] The claim number is CL-260003158.\n[0023.8s] Thank you, Mr. Mehta.\n[0026.5s] Could you confirm the registration number of the vehicle?\n[0030.4s] MH-01 FL-3631.\n[0035.0s] It's a Tatan Nexon.\n[0037.4s] Thank you.\n[0038.7s] I can see the claim.\n[0040.6s] It has been assessed and is waiting for approval.\n[0044.3s] It has been waiting since September.\n[0047.0s] Nobody calls me back.\n[0049.2s] I want to make a formal complaint about this delay.\n[0053.4s] I am sorry about the delay, Mr. Mehta.\n[0056.9s] I have registered your complaint on this call today, Wednesday, the 9th of December.\n[0062.7s] The grievance team will contact you within the timelines in our grievance policy.\n[0068.3s] Fine.\n[0069.6s] Please make sure someone actually calls me.\n[0073.2s] I will note that.\n[0075.0s] Thank you for calling Lane-Sher.\n[0077.6s] Goodbye.",
+   "method": "faster-whisper",
+   "confidence": 85.8
+  }
+ ],
+ "meta": {
+  "duration_s": 79.6
+ },
+ "warnings": [],
+ "sha256": "0d3e18f878a8b07409267ace5a3e559604c9e5fa37b2449ae7cae2b7d60ad8ea",
+ "kind": "audio",
+ "extractor_version": "2",
+ "name": "helpline_recording_0412.wav"
+}

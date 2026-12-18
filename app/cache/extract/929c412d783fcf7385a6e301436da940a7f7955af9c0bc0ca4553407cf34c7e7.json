@@ -1,0 +1,16 @@
+{
+ "pages": [
+  {
+   "n": 1,
+   "text": "Guideline LS-SV-G 5\nSurveyor Guidelines for Own-Damage Claims\nVersion 5 · Issued 1 August 2026\n1. How to record each part\nS1 Record every replaced part on a separate line with its material group, its part cost and its labour\ncost. The material group decides the depreciation rate under Schedule A of the wording, so a\nwrong group means a wrong payment.\nPart Material\ngroup\nFront and rear bumpers, grille, headlamp and tail lamp assemblies, fog lamps, outside\nrear-view mirrors\nPlastic\nBonnet, doors, fenders, radiator, body shell, engine long block, engine control unit Metal\nRear spoiler and body kits Fibreglass\nWindshield and window glass Glass\nTyres and tubes Tyre\nBattery Battery\nWiring harness and floor carpet Rubber\nEngine oil and coolant; nuts, clips and fasteners Consumable\n2. Survey type\nS2 Survey physically when the estimate exceeds ₹50,000. Otherwise assess on photographs\nuploaded by the garage or the customer.\n3. Flood losses\nS3 Record the height of the water line inside the cabin, whether the engine was cranked or driven in\nwater, and whether the engine shows hydrostatic lock. Mark engine damage from water ingress\nas category \"engine\" with cause \"flood_engine\".\n4. Constructive total loss\nS4 When all parts, consumables and labour before depreciation exceed 75% of the IDV, mark the\nclaim for constructive total loss and send it to the Head of Claims.\nLaneSure General Insurance Limited Guideline LS-SV-G 5\nFictional document created for the RAGnarök hackathon. LaneSure General Insurance is not a real company. Page 1 of 1",
+   "method": "text-layer",
+   "confidence": 100.0
+  }
+ ],
+ "meta": {},
+ "warnings": [],
+ "sha256": "929c412d783fcf7385a6e301436da940a7f7955af9c0bc0ca4553407cf34c7e7",
+ "kind": "pdf",
+ "extractor_version": "2",
+ "name": "05_Surveyor_Guidelines.pdf"
+}

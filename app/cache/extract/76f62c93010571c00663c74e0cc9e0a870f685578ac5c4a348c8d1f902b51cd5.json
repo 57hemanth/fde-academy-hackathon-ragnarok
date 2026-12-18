@@ -1,0 +1,16 @@
+{
+ "pages": [
+  {
+   "n": 1,
+   "text": "LaneSure General Insurance Limited Claims Department Corporate Office, Pune\nCircular LS/CL/2026/20\nDate: 1 June 2026\nTo: All claims executives, surveyors and claims managers\nSubject: Monsoon readiness\n1. Ahead of the monsoon, keep flood claims moving: register them on the day they arrive and assign\nsurveys first.\n2. No relief from the intimation limit applies unless a relief circular names the city and the dates.\nHead of Claims\nLaneSure General Insurance Limited\nFictional document created for the RAGnarök hackathon. LaneSure General Insurance is not a real company.",
+   "method": "text-layer",
+   "confidence": 100.0
+  }
+ ],
+ "meta": {},
+ "warnings": [],
+ "sha256": "76f62c93010571c00663c74e0cc9e0a870f685578ac5c4a348c8d1f902b51cd5",
+ "kind": "pdf",
+ "extractor_version": "2",
+ "name": "Circular_LS-CL-2026-20.pdf"
+}

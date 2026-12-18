@@ -1,0 +1,16 @@
+{
+ "pages": [
+  {
+   "n": 1,
+   "text": "LaneSure General Insurance Limited Claims Department Corporate Office, Pune\nCircular LS/CL/2026/05\nDate: 27 January 2026\nTo: All claims executives, surveyors and claims managers\nSubject: Electronic discharge vouchers\n1. Customers may sign the discharge voucher electronically through the LaneSure app. A printed voucher is\nno longer needed.\nHead of Claims\nLaneSure General Insurance Limited\nFictional document created for the RAGnarök hackathon. LaneSure General Insurance is not a real company.",
+   "method": "text-layer",
+   "confidence": 100.0
+  }
+ ],
+ "meta": {},
+ "warnings": [],
+ "sha256": "a33b2a4dce91071ef68c9072bf59fa63375712d685eed44ec1e7fe919ef9b892",
+ "kind": "pdf",
+ "extractor_version": "2",
+ "name": "Circular_LS-CL-2026-05.pdf"
+}

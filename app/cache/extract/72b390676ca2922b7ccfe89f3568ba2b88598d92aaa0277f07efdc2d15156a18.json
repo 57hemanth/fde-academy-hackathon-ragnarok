@@ -1,0 +1,16 @@
+{
+ "pages": [
+  {
+   "n": 1,
+   "text": "LaneSure General Insurance Limited Claims Department Corporate Office, Pune\nCircular LS/CL/2026/02\nDate: 5 January 2026\nTo: All claims executives, surveyors and claims managers\nSubject: Wording versions in 2026\n1. Wording version 3 continues for policies starting in 2026 until a new version is announced. Always pick\nthe wording by the policy start date (clause A2).\nHead of Claims\nLaneSure General Insurance Limited\nFictional document created for the RAGnarök hackathon. LaneSure General Insurance is not a real company.",
+   "method": "text-layer",
+   "confidence": 100.0
+  }
+ ],
+ "meta": {},
+ "warnings": [],
+ "sha256": "72b390676ca2922b7ccfe89f3568ba2b88598d92aaa0277f07efdc2d15156a18",
+ "kind": "pdf",
+ "extractor_version": "2",
+ "name": "Circular_LS-CL-2026-02.pdf"
+}

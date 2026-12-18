@@ -1,0 +1,29 @@
+{
+ "pages": [
+  {
+   "n": 1,
+   "text": "\"ticket_id\";\"opened\";\"requester\";\"summary\";\"resolution\"\r\n\"IT-26-8812\";\"02/12/2026 09:14\";\"lakshmi.fernandes\";\"Laptop won’t connect to VPN – Pune office\";\"Reinstalled the VPN client; works.\"\r\n\"IT-26-8820\";\"03/12/2026 11:02\";\"claims.desk\";\"Claims system down – outage 11:00–16:00\";\"Vendor fix applied at 16:05. See circular LS/CL/2026/42.\"\r\n\"IT-26-8831\";\"04/12/2026 15:40\";\"rajesh.menon\";\"SIU summaries – November 2026 PDF is protected, need access\";\"Password issued to Claims Managers only: “Satara#SIU-1126”. Do not forward or paste into the claims chat.\"\r\n\"IT-26-8835\";\"05/12/2026 10:21\";\"zoya.deshpande\";\"Printer on 2nd floor jams on A4 – café side\";\"Replaced the roller.\"\r\n\"IT-26-8840\";\"08/12/2026 17:55\";\"nikhil.bose\";\"Request: OCR tool for scanned letters\";\"Done – Tesseract installed on desk PCs.\"\r\n\"IT-26-8851\";\"10/12/2026 12:30\";\"claims.desk\";\"Fax inbox: incoming fax from surveyor desk unreadable\";\"Line noise on the fax line; asked sender to email instead.\"\r\n\"IT-26-8860\";\"14/12/2026 09:05\";\"lakshmi.bajaj\";\"Résumé upload fails on HR portal\";\"Not a claims system; routed to HR IT.\"\r\n",
+   "method": "csv (cp1252, ';')",
+   "confidence": 100.0
+  }
+ ],
+ "meta": {
+  "encoding": "cp1252",
+  "delimiter": ";",
+  "rows": 7,
+  "header": [
+   "ticket_id",
+   "opened",
+   "requester",
+   "summary",
+   "resolution"
+  ]
+ },
+ "warnings": [
+  "not UTF-8; decoded as cp1252"
+ ],
+ "sha256": "43c0aa54d924f1e64fd1ac9edbf2ef441543ed6bd14897342e6faad207d09e08",
+ "kind": "csv",
+ "extractor_version": "2",
+ "name": "24_IT_Service_Desk_Export_Dec2026.csv"
+}

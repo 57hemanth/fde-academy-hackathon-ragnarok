@@ -1,0 +1,16 @@
+{
+ "pages": [
+  {
+   "n": 1,
+   "text": "# Claims Desk Weekly Bulletin, week of 12 October 2026\r\n\r\n*Internal. Fictional document created for the RAGnarök hackathon. LaneSure General Insurance is not a real company.*\r\n\r\n- From 9 October 2026, garage G-185 Metro Body Shop Mumbai is back in the cashless network.\r\n- Reminder: a policy's wording is decided by its start date, not by the date of loss.\r\n",
+   "method": "text (utf-8-sig)",
+   "confidence": 100.0
+  }
+ ],
+ "meta": {},
+ "warnings": [],
+ "sha256": "038a4296ff17fbd00c694f1a953d4dec1cf56b465d28a0c44b4bc550d1f42cca",
+ "kind": "text",
+ "extractor_version": "2",
+ "name": "bulletin_2026-10-12.md"
+}

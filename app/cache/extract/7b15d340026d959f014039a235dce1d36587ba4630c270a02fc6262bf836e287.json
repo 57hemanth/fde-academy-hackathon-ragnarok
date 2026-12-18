@@ -1,0 +1,16 @@
+{
+ "pages": [
+  {
+   "n": 1,
+   "text": "# Claims Desk Weekly Bulletin, week of 20 July 2026\r\n\r\n*Internal. Fictional document created for the RAGnarök hackathon. LaneSure General Insurance is not a real company.*\r\n\r\n- Helpline hours stay 8 AM to 10 PM, all days.\r\n- Reminder: quote the clause of the governing wording when you explain a deduction.\r\n",
+   "method": "text (utf-8-sig)",
+   "confidence": 100.0
+  }
+ ],
+ "meta": {},
+ "warnings": [],
+ "sha256": "7b15d340026d959f014039a235dce1d36587ba4630c270a02fc6262bf836e287",
+ "kind": "text",
+ "extractor_version": "2",
+ "name": "bulletin_2026-07-20.md"
+}

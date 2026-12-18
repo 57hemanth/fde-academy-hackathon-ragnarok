@@ -1,0 +1,16 @@
+{
+ "pages": [
+  {
+   "n": 1,
+   "text": "LaneSure General Insurance Limited Claims Department Corporate Office, Pune\nCircular LS/CL/2026/17\nDate: 4 May 2026\nTo: All claims executives, surveyors and claims managers\nSubject: Registration Certificates held in DigiLocker\n1. An RC shown from the customer's DigiLocker account is accepted in place of the original, as section 3.4\nof the Motor Claims Manual already allows.\nHead of Claims\nLaneSure General Insurance Limited\nFictional document created for the RAGnarök hackathon. LaneSure General Insurance is not a real company.",
+   "method": "text-layer",
+   "confidence": 100.0
+  }
+ ],
+ "meta": {},
+ "warnings": [],
+ "sha256": "502966e824f96f20f718a7308c1336526b80010e6753517c7eca8542d602f59b",
+ "kind": "pdf",
+ "extractor_version": "2",
+ "name": "Circular_LS-CL-2026-17.pdf"
+}

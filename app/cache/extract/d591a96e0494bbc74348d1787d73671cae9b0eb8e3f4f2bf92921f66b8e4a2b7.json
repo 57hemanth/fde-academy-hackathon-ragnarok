@@ -1,0 +1,16 @@
+{
+ "pages": [
+  {
+   "n": 1,
+   "text": "# Claims Desk Weekly Bulletin, week of 23 November 2026\r\n\r\n*Internal. Fictional document created for the RAGnarök hackathon. LaneSure General Insurance is not a real company.*\r\n\r\n- Heavy rainfall has been reported across Pune, Kolhapur and Satara. A relief circular is expected; until then, accept intimations and log them as normal.\r\n",
+   "method": "text (utf-8-sig)",
+   "confidence": 100.0
+  }
+ ],
+ "meta": {},
+ "warnings": [],
+ "sha256": "d591a96e0494bbc74348d1787d73671cae9b0eb8e3f4f2bf92921f66b8e4a2b7",
+ "kind": "text",
+ "extractor_version": "2",
+ "name": "bulletin_2026-11-23.md"
+}

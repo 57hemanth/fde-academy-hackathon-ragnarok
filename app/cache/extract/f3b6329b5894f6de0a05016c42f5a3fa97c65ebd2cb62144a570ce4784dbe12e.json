@@ -1,0 +1,16 @@
+{
+ "pages": [
+  {
+   "n": 1,
+   "text": "# Claims Desk Weekly Bulletin, week of 7 December 2026\r\n\r\n*Internal. Fictional document created for the RAGnarök hackathon. LaneSure General Insurance is not a real company.*\r\n\r\n- Circular LS/CL/2026/41 on rainfall relief was issued on 1 December 2026. The scanned copy is in the circulars folder.\r\n- From 2 December 2026, garage G-131 Sai Motors Kolhapur has joined the cashless network.\r\n- From 9 December 2026, garage G-108 Prime Wheels Service Satara is suspended from the cashless network.\r\n",
+   "method": "text (utf-8-sig)",
+   "confidence": 100.0
+  }
+ ],
+ "meta": {},
+ "warnings": [],
+ "sha256": "f3b6329b5894f6de0a05016c42f5a3fa97c65ebd2cb62144a570ce4784dbe12e",
+ "kind": "text",
+ "extractor_version": "2",
+ "name": "bulletin_2026-12-07.md"
+}

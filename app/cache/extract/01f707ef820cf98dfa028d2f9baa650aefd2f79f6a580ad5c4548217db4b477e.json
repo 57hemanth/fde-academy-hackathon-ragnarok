@@ -1,0 +1,16 @@
+{
+ "pages": [
+  {
+   "n": 1,
+   "text": "# Claims Desk Weekly Bulletin, week of 13 July 2026\r\n\r\n*Internal. Fictional document created for the RAGnarök hackathon. LaneSure General Insurance is not a real company.*\r\n\r\n- Reminder: tyres, tubes and batteries are depreciated at 50% even on Nil Depreciation policies.\r\n- Survey backlog in Chennai is cleared. Thank you to the surveyors who worked the weekend.\r\n",
+   "method": "text (utf-8-sig)",
+   "confidence": 100.0
+  }
+ ],
+ "meta": {},
+ "warnings": [],
+ "sha256": "01f707ef820cf98dfa028d2f9baa650aefd2f79f6a580ad5c4548217db4b477e",
+ "kind": "text",
+ "extractor_version": "2",
+ "name": "bulletin_2026-07-13.md"
+}

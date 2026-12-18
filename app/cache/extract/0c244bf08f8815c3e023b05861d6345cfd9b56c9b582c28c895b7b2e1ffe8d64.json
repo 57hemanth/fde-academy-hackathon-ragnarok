@@ -1,0 +1,16 @@
+{
+ "pages": [
+  {
+   "n": 1,
+   "text": "# Claims Desk Weekly Bulletin, week of 9 February 2026\r\n\r\n*Internal. Fictional document created for the RAGnarök hackathon. LaneSure General Insurance is not a real company.*\r\n\r\n- Reminder: quote the clause of the governing wording when you explain a deduction.\r\n- Two executives joined the Pune desk this week. Please help them settle in.\r\n",
+   "method": "text (utf-8-sig)",
+   "confidence": 100.0
+  }
+ ],
+ "meta": {},
+ "warnings": [],
+ "sha256": "0c244bf08f8815c3e023b05861d6345cfd9b56c9b582c28c895b7b2e1ffe8d64",
+ "kind": "text",
+ "extractor_version": "2",
+ "name": "bulletin_2026-02-09.md"
+}

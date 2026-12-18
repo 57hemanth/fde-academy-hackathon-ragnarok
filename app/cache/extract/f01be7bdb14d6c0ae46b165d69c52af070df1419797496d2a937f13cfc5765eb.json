@@ -1,0 +1,16 @@
+{
+ "pages": [
+  {
+   "n": 1,
+   "text": "# Claims Desk Weekly Bulletin, week of 14 December 2026\r\n\r\n*Internal. Fictional document created for the RAGnarök hackathon. LaneSure General Insurance is not a real company.*\r\n\r\n- The claims system was down on 3 December 2026 from 11 AM to 4 PM. Claims emailed during the outage count as intimated at the time of the email.\r\n- Wording v5 for policies starting on or after 15 December 2026 is being finalised and will be shared shortly.\r\n",
+   "method": "text (utf-8-sig)",
+   "confidence": 100.0
+  }
+ ],
+ "meta": {},
+ "warnings": [],
+ "sha256": "f01be7bdb14d6c0ae46b165d69c52af070df1419797496d2a937f13cfc5765eb",
+ "kind": "text",
+ "extractor_version": "2",
+ "name": "bulletin_2026-12-14.md"
+}

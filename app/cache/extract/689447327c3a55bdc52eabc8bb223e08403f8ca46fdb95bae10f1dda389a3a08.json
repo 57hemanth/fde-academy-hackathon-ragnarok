@@ -1,0 +1,52 @@
+{
+ "pages": [
+  {
+   "n": 1,
+   "sheet": "Rates_2026",
+   "sheet_state": "visible",
+   "text": "Operation | Unit | Base rate (₹) | Tier 1 (₹) | Tier 2 (₹) | Tier 3 (₹)\nPainting | per panel | 2400 | 3000 | 2400 | 2040\nDenting | per panel | 1500 | 1875 | 1500 | 1275\nBumper refit | per bumper | 600 | 750 | 600 | 510\nWindshield fitting | per glass | 1200 | 1500 | 1200 | 1020\nWheel alignment | per vehicle | 900 | 1125 | 900 | 765\nEngine overhaul labour | per engine | 18000 | 22500 | 18000 | 15300\nRates apply from 1 April 2026. Tier = garage city tier in the garage master (Motor Claims Manual 12.2). |  |  |  |  | \nFictional document created for the RAGnarök hackathon. LaneSure General Insurance is not a real company. |  |  |  |  | ",
+   "method": "openpyxl+formula-eval",
+   "confidence": 100.0
+  },
+  {
+   "n": 2,
+   "sheet": "Multipliers",
+   "sheet_state": "hidden",
+   "text": "City tier | Multiplier\nTier 1 | 1.25\nTier 2 | 1\nTier 3 | 0.85",
+   "method": "openpyxl+formula-eval",
+   "confidence": 100.0
+  },
+  {
+   "n": 3,
+   "sheet": "Rates_2025_superseded",
+   "sheet_state": "veryHidden",
+   "text": "Operation | Unit | Base rate (₹) | Tier 1 (₹) | Tier 2 (₹) | Tier 3 (₹)\nPainting | per panel | 2112 | 2534 | 2112 | 1900\nDenting | per panel | 1320 | 1584 | 1320 | 1188\nBumper refit | per bumper | 528 | 633 | 528 | 475\nWindshield fitting | per glass | 1056 | 1267 | 1056 | 950\nWheel alignment | per vehicle | 792 | 950 | 792 | 712\nEngine overhaul labour | per engine | 15840 | 19008 | 15840 | 14256\nSuperseded on 1 April 2026. |  |  |  |  | ",
+   "method": "openpyxl+formula-eval",
+   "confidence": 100.0
+  }
+ ],
+ "meta": {
+  "sheets": [
+   {
+    "sheet": "Rates_2026",
+    "state": "visible",
+    "formulas": 18
+   },
+   {
+    "sheet": "Multipliers",
+    "state": "hidden",
+    "formulas": 0
+   },
+   {
+    "sheet": "Rates_2025_superseded",
+    "state": "veryHidden",
+    "formulas": 0
+   }
+  ]
+ },
+ "warnings": [],
+ "sha256": "689447327c3a55bdc52eabc8bb223e08403f8ca46fdb95bae10f1dda389a3a08",
+ "kind": "xlsx",
+ "extractor_version": "2",
+ "name": "26_Labour_Rate_Card_2026.xlsx"
+}

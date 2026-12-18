@@ -1,0 +1,16 @@
+{
+ "pages": [
+  {
+   "n": 1,
+   "text": "LaneSure General Insurance Limited Claims Department Corporate Office, Pune\nCircular LS/CL/2026/29\nDate: 17 August 2026\nTo: All claims executives, surveyors and claims managers\nSubject: Fraud signals\n1. The fraud signals in SOP section 7 are unchanged. SIU case summaries are for Claims Managers only\n(Motor Claims Manual 10.3).\nHead of Claims\nLaneSure General Insurance Limited\nFictional document created for the RAGnarök hackathon. LaneSure General Insurance is not a real company.",
+   "method": "text-layer",
+   "confidence": 100.0
+  }
+ ],
+ "meta": {},
+ "warnings": [],
+ "sha256": "674327806fc29d2d647e6b35ea5795a454c2d408cec155b4682b604fab43e664",
+ "kind": "pdf",
+ "extractor_version": "2",
+ "name": "Circular_LS-CL-2026-29.pdf"
+}

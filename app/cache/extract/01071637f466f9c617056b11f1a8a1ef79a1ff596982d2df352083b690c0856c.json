@@ -1,0 +1,16 @@
+{
+ "pages": [
+  {
+   "n": 1,
+   "text": "LaneSure General Insurance Limited Claims Department Corporate Office, Pune\nCircular LS/CL/2026/14\nDate: 6 April 2026\nTo: Claims managers\nSubject: Garage audits\n1. A garage under audit may be suspended from the cashless network. The suspension and its end are\nannounced in the weekly bulletin, which is the desk's record of the dates.\nHead of Claims\nLaneSure General Insurance Limited\nFictional document created for the RAGnarök hackathon. LaneSure General Insurance is not a real company.",
+   "method": "text-layer",
+   "confidence": 100.0
+  }
+ ],
+ "meta": {},
+ "warnings": [],
+ "sha256": "01071637f466f9c617056b11f1a8a1ef79a1ff596982d2df352083b690c0856c",
+ "kind": "pdf",
+ "extractor_version": "2",
+ "name": "Circular_LS-CL-2026-14.pdf"
+}

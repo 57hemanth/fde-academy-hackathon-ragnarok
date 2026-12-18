@@ -1,0 +1,16 @@
+{
+ "pages": [
+  {
+   "n": 1,
+   "text": "LaneSure General Insurance Limited Claims Department Corporate Office, Pune\nCircular LS/CL/2026/26\nDate: 27 July 2026\nTo: Claims executives and claims managers\nSubject: Approval records\n1. Every approval must name the approver's staff ID and the wording version applied. Approval limits are\nthose in SOP section 5.\nHead of Claims\nLaneSure General Insurance Limited\nFictional document created for the RAGnarök hackathon. LaneSure General Insurance is not a real company.",
+   "method": "text-layer",
+   "confidence": 100.0
+  }
+ ],
+ "meta": {},
+ "warnings": [],
+ "sha256": "3fdc71a76522b3e00bb41ad5294c9d97b091418b5b60d9154c8341a304be0734",
+ "kind": "pdf",
+ "extractor_version": "2",
+ "name": "Circular_LS-CL-2026-26.pdf"
+}

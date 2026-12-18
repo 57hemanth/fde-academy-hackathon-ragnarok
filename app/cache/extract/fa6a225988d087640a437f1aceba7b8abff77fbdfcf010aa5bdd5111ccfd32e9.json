@@ -1,0 +1,20 @@
+{
+ "pages": [
+  {
+   "n": 1,
+   "text": "LaneSure General Insurance - Surveyor Field Note\nForm SV-FN-3 - Fill in ink - Strike through errors, initial corrections (Manual 4.8)\nClaim no: CL-26-000 2011\nSurvey ID: SV-26@-0002811 (Physical)\nVehicle: Hyundai i20 TN 37 BL 6037\nDate / place: 14/12/26 A-14, Coimbatore\nOdometer (km): =@-Qrsfeprere 1,062,400 sp < high use\nDamage: Front bumper cracked, bonnet dented,\nLH headlamp broken. Radiator OX.\nRemarks: Taxi meter bracket under dash, rear\nseat worn. Customer Says Personal use.\nRefer as per 4.@ before assessment.\nSurveyor: Shruti Das (ST-020)\nSignature\nShruti D.\n",
+   "method": "tesseract",
+   "confidence": 82.8
+  }
+ ],
+ "meta": {
+  "ocr_confidence": 82.8
+ },
+ "warnings": [
+  "vision model unavailable: nvidia/nemotron-3.5-super-vl:free: InternalServerError; google/gemma-4-31b-it:free: RateLimitError; google/gemma-4-26b-a4b-it:free: RateLimitError; nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free: InternalServerError; nvidia/nemotron-3.5-super-vl:free: InternalServerError; google/gemma-4-31b-it:free: RateLimitError; google/gemma-4-26b-a4b-it:free: RateLimitError; nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free: InternalServerError; nvidia/nemotron-3.5-super-vl:free: InternalServerError; google/gemma-4-31b-it:free: RateLimitError; google/gemma-4-26b-a4b-it:free: RateLimitError; nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free: InternalServerError"
+ ],
+ "sha256": "fa6a225988d087640a437f1aceba7b8abff77fbdfcf010aa5bdd5111ccfd32e9",
+ "kind": "image",
+ "extractor_version": "2",
+ "name": "SV-26-0002811_field_note.jpg"
+}

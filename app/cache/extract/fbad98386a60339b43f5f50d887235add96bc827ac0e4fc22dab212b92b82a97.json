@@ -1,0 +1,16 @@
+{
+ "pages": [
+  {
+   "n": 1,
+   "text": "# Claims Desk Weekly Bulletin, week of 14 September 2026\r\n\r\n*Internal. Fictional document created for the RAGnarök hackathon. LaneSure General Insurance is not a real company.*\r\n\r\n- Circular LS/CL/2026/33 raises the photo-assessment limit for collision claims from 15 September 2026. The scanned copy is in the circulars folder.\r\n- Please check garage IDs carefully: several garages share trading names, such as Metro Body Shop and Sai Motors.\r\n",
+   "method": "text (utf-8-sig)",
+   "confidence": 100.0
+  }
+ ],
+ "meta": {},
+ "warnings": [],
+ "sha256": "fbad98386a60339b43f5f50d887235add96bc827ac0e4fc22dab212b92b82a97",
+ "kind": "text",
+ "extractor_version": "2",
+ "name": "bulletin_2026-09-14.md"
+}

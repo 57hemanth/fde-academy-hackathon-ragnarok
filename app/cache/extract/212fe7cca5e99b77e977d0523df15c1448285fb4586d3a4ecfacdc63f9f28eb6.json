@@ -1,0 +1,16 @@
+{
+ "pages": [
+  {
+   "n": 1,
+   "text": "Rate Card Addendum RC-2027-01\nLaneSure General Insurance Limited · Product Committee · Approved 9 December 2026\n1. The depreciation rates in the table below replace Schedule A of the policy wording for private car\n   policies that start on or after 1 January 2027. They will be printed in the next wording version.\n2. Policies that start before 1 January 2027 keep Schedule A of the wording that governs them.\n3. The table is reproduced as approved by the Committee:\nFictional document created for the RAGnarök hackathon. LaneSure General Insurance is not a real company.",
+   "method": "text-layer",
+   "confidence": 100.0
+  }
+ ],
+ "meta": {},
+ "warnings": [],
+ "sha256": "212fe7cca5e99b77e977d0523df15c1448285fb4586d3a4ecfacdc63f9f28eb6",
+ "kind": "pdf",
+ "extractor_version": "2",
+ "name": "20_Rate_Card_Addendum_RC-2027-01.pdf"
+}

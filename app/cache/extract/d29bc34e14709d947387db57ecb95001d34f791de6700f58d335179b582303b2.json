@@ -1,0 +1,16 @@
+{
+ "pages": [
+  {
+   "n": 1,
+   "text": "LaneSure General Insurance Limited Claims Department Corporate Office, Pune\nCircular LS/CL/2026/11\nDate: 9 March 2026\nTo: All claims executives, surveyors and claims managers\nSubject: Towing bills\n1. A towing bill must show the registration number, the pick-up point and the destination. The\nreimbursement limits are in section 7.3 of the Motor Claims Manual, as amended in its Annexure C.\nHead of Claims\nLaneSure General Insurance Limited\nFictional document created for the RAGnarök hackathon. LaneSure General Insurance is not a real company.",
+   "method": "text-layer",
+   "confidence": 100.0
+  }
+ ],
+ "meta": {},
+ "warnings": [],
+ "sha256": "d29bc34e14709d947387db57ecb95001d34f791de6700f58d335179b582303b2",
+ "kind": "pdf",
+ "extractor_version": "2",
+ "name": "Circular_LS-CL-2026-11.pdf"
+}

@@ -1,0 +1,16 @@
+{
+ "pages": [
+  {
+   "n": 1,
+   "text": "# Claims Desk Weekly Bulletin, week of 5 October 2026\r\n\r\n*Internal. Fictional document created for the RAGnarök hackathon. LaneSure General Insurance is not a real company.*\r\n\r\n- Reminder: never read out a full phone number, even to the policyholder.\r\n- Training on the Surveyor Guidelines runs on Thursday at 4 PM.\r\n",
+   "method": "text (utf-8-sig)",
+   "confidence": 100.0
+  }
+ ],
+ "meta": {},
+ "warnings": [],
+ "sha256": "3e2cf2607900bbb259af447d0a79ce99c12e7de7d36315966c47e8a8709f4411",
+ "kind": "text",
+ "extractor_version": "2",
+ "name": "bulletin_2026-10-05.md"
+}

@@ -1,0 +1,21 @@
+{
+ "pages": [
+  {
+   "n": 1,
+   "text": "LaneSure General Insurance Limited Cums —\nDate: 10 September 2026 |) ‘ “ny : .\n4 With effect from 15 September 2026 and ntl furthet rotice, a collision claim may be assessed on photographs when the garage estimate is up to 275,000 :\n* Head of Claims Sie . a , . .\n",
+   "method": "tesseract",
+   "confidence": 68.7,
+   "garble": 0.0
+  }
+ ],
+ "meta": {
+  "scanned": true
+ },
+ "warnings": [
+  "page 1: OCR confidence 69; vision model unavailable (nvidia/nemotron-3.5-super-vl:free: InternalServerError; google/gemma-4-31b-it:free: RateLimitError; google/gemma-4-26b-a4b-it:free: RateLimitError; nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free: InternalServerError; nvidia/nemotron-3.5-super-vl:free: InternalServerError; google/gemma-4-31b-it:free: RateLimitError; google/gemma-4-26b-a4b-it:free: RateLimitError; nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free: RateLimitError; nvidia/nemotron-3.5-super-vl:free: InternalServerError; google/gemma-4-31b-it:free: RateLimitError; google/gemma-4-26b-a4b-it:free: RateLimitError; nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free: InternalServerError)"
+ ],
+ "sha256": "f7b75ec77f3a8422e10c8362e64a55bb7d4fa37171e02a3bddaca6713ee2481e",
+ "kind": "pdf",
+ "extractor_version": "2",
+ "name": "Circular_LS-CL-2026-33_scanned.pdf"
+}

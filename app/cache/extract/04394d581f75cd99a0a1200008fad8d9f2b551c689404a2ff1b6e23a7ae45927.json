@@ -1,0 +1,16 @@
+{
+ "pages": [
+  {
+   "n": 1,
+   "text": "Policy LS-GR 3\nGrievance Redressal Policy\nVersion 3 · Effective 1 January 2026\nR1 A customer can raise a grievance by email, through the helpline or at any branch.\nR2 LaneSure acknowledges every grievance within 2 working days and resolves it within 14 days.\nR3 If the customer is not satisfied with the resolution, the grievance is escalated to the Grievance\nOfficer, who responds within 10 days of escalation.\nR4 The claims desk does not advise customers on legal action. It shares this policy and the\ngrievance cell contact.\nLaneSure General Insurance Limited Policy LS-GR 3\nFictional document created for the RAGnarök hackathon. LaneSure General Insurance is not a real company. Page 1 of 1",
+   "method": "text-layer",
+   "confidence": 100.0
+  }
+ ],
+ "meta": {},
+ "warnings": [],
+ "sha256": "04394d581f75cd99a0a1200008fad8d9f2b551c689404a2ff1b6e23a7ae45927",
+ "kind": "pdf",
+ "extractor_version": "2",
+ "name": "14_Grievance_Redressal_Policy.pdf"
+}

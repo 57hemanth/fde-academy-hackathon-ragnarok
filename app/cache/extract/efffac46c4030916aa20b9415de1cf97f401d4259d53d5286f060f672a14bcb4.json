@@ -1,0 +1,16 @@
+{
+ "pages": [
+  {
+   "n": 1,
+   "text": "DriveSecure Car Insurance\nSahyadri General Insurance Limited · Brochure 2026\nMarketing brochure of a different insurer. Fictional document created for the RAGnarök hackathon. LaneSure General Insurance is not a\nreal company.\nWhy DriveSecure?\nZero Depreciation that really is zero: no depreciation on any part, including tyres, tubes and batteries,\nfor unlimited claims a year.\nReport at your own pace: tell us about an accident within 30 days.\nNo compulsory deductible on cars under 1,500 cc.\nConsumables always paid: engine oil, nuts and clips are on us.\nTowing up to ₹5,000 anywhere in India.\nPlans\nPlan Zero Dep Engine cover Roadside\nBasic No No Yes\nPlus Yes No Yes\nMax Yes Yes Yes\nTerms and conditions apply. Read the policy wording before buying.",
+   "method": "text-layer",
+   "confidence": 100.0
+  }
+ ],
+ "meta": {},
+ "warnings": [],
+ "sha256": "efffac46c4030916aa20b9415de1cf97f401d4259d53d5286f060f672a14bcb4",
+ "kind": "pdf",
+ "extractor_version": "2",
+ "name": "Sahyadri_General_DriveSecure_Brochure.pdf"
+}
