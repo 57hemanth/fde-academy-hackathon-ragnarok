@@ -23,7 +23,7 @@ import re
 import zipfile
 from pathlib import Path
 
-EXTRACTOR_VERSION = "2"
+EXTRACTOR_VERSION = "3"
 # OCR confidence bands: trust OCR at or above OCR_TRUST; send OCR_FLOOR..OCR_TRUST to a vision model;
 # below OCR_FLOOR the page is recorded as unreadable and never sent to a model to guess (manual 2.8).
 OCR_TRUST = float(os.environ.get("OCR_TRUST", 90))
@@ -425,6 +425,14 @@ EXTRACTORS = {"pdf": extract_pdf, "image": extract_image, "audio": extract_audio
               "xlsx": extract_xlsx, "csv": extract_csv, "text": extract_text}
 
 
+CREDENTIAL = re.compile(r"(?i)\b(password|passcode|pwd|pin)\b([^:“\"\n]{0,40}[:“\"]\s*)[“\"]?([^”\"\s;,]{4,})[”\"]?")
+
+
+def scrub_credentials(text: str) -> tuple[str, int]:
+    """Remove credentials (for example a password quoted in an IT ticket) before anything is cached or indexed."""
+    return CREDENTIAL.subn(lambda m: f"{m.group(1)}{m.group(2)}[credential removed]", text)
+
+
 def extract(path: Path, root: Path, use_cache: bool = True) -> dict:
     digest = sha256_of(path)
     cache_file = CACHE_DIR / f"{digest}.json"
@@ -439,6 +447,12 @@ def extract(path: Path, root: Path, use_cache: bool = True) -> dict:
     except Exception as e:  # one bad file must never stop ingestion
         out = {"pages": [], "meta": {"status_hint": "unreadable"}, "warnings": [f"extractor failed: {type(e).__name__}: {e}"]}
     out.update(sha256=digest, kind=kind, extractor_version=EXTRACTOR_VERSION, name=path.name)
+    removed = 0
+    for pg in out["pages"]:
+        pg["text"], n = scrub_credentials(pg.get("text") or "")
+        removed += n
+    if removed:
+        out["warnings"].append(f"{removed} credential(s) removed before caching")
     # Restricted files (opened with an operator password) are never written to the cache in clear text:
     # the cache is committed, so they are decrypted again at startup instead.
     if not out["meta"].get("encrypted"):
