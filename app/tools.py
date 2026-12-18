@@ -206,8 +206,12 @@ class Tools:
         pays = [dict(r) for r in db.execute("SELECT paid_on, amount, paid_to, reference FROM payments WHERE claim_no=?", (claim_no,))]
         garage = db.execute("SELECT * FROM garages WHERE garage_id=?", (c["garage_id"],)).fetchone() if c.get("garage_id") else None
         files = []
+        # A file is on the claim file when it names the claim, or names one of the claim's survey IDs (in its text or
+        # its file name): a handwritten note whose claim number OCR cannot read is still linked by its survey ID.
+        survey_ids = [s["survey_id"] for s in surveys if s.get("survey_id")]
         for d in self.c.docs:
-            if claim_no in d.claim_nos and d.doc_type in ("field_note", "customer_chat", "customer_letter", "call_recording", "fax", "garage_audit"):
+            linked = claim_no in d.claim_nos or any(sid in d.file or sid in d.text for sid in survey_ids)
+            if linked and d.doc_type in ("field_note", "customer_chat", "customer_letter", "call_recording", "fax", "garage_audit"):
                 if d.acl == "staff" and ctx.role == "customer":
                     continue
                 text, flagged = neutralise(mask_text(d.text, ctx.role))
