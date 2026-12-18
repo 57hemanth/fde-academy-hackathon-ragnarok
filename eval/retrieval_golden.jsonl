@@ -1,0 +1,55 @@
+{"id": "R01", "q": "How soon must an own-damage claim be reported under the wording for policies that started in August 2026?", "gold": ["02_Policy_Wording_Private_Car_v3.pdf, clause F1"], "version": "v3", "type": "lookup", "modality": "text_pdf"}
+{"id": "R02", "q": "What is the intimation time limit for a policy that starts this month?", "gold": ["15_Policy_Wording_Private_Car_v5.pdf, clause F1"], "version": "v5", "type": "lookup", "modality": "text_pdf"}
+{"id": "R03", "q": "Which wording governs a policy that began before 1 October 2026 for a loss in November?", "gold": ["01_Policy_Wording_Private_Car_v4.pdf, clause A2", "15_Policy_Wording_Private_Car_v5.pdf, clause A2", "02_Policy_Wording_Private_Car_v3.pdf, clause A2"], "type": "multi-step", "modality": "text_pdf"}
+{"id": "R04", "q": "Are tyres and batteries covered by the zero dep add-on?", "gold": ["03_Addon_Covers_Wording.pdf, clause N2"], "type": "paraphrase", "modality": "text_pdf"}
+{"id": "R05", "q": "How many claims a year does Nil Depreciation cover?", "gold": ["03_Addon_Covers_Wording.pdf, clause N3"], "type": "lookup", "modality": "text_pdf"}
+{"id": "R06", "q": "Can Nil Depreciation be sold on a seven year old car?", "gold": ["03_Addon_Covers_Wording.pdf, clause N4"], "type": "paraphrase", "modality": "text_pdf"}
+{"id": "R07", "q": "Is there a limit on consumables under the newest wording?", "gold": ["15_Policy_Wording_Private_Car_v5.pdf, clause C4A"], "version": "v5", "type": "lookup", "modality": "text_pdf"}
+{"id": "R08", "q": "What depreciation applies to a plastic bumper on a policy under wording version 3?", "gold": ["02_Policy_Wording_Private_Car_v3.pdf, Schedule A"], "version": "v3", "type": "lookup", "modality": "text_pdf"}
+{"id": "R09", "q": "What is the compulsory deductible for a 1,197 cc car under version 4?", "gold": ["01_Policy_Wording_Private_Car_v4.pdf, Schedule B"], "version": "v4", "type": "lookup", "modality": "text_pdf"}
+{"id": "R10", "q": "When is a claim settled as a constructive total loss?", "gold": ["clause C7", "16_Motor_Claims_Manual_2026.pdf, section 5.4", "05_Surveyor_Guidelines.pdf, clause S4"], "type": "lookup", "modality": "text_pdf"}
+{"id": "R11", "q": "In what order is the payable amount on a repair claim calculated?", "gold": ["clause C8", "16_Motor_Claims_Manual_2026.pdf, section 5.1"], "type": "lookup", "modality": "text_pdf"}
+{"id": "R12", "q": "Is labour charge depreciated?", "gold": ["clause C3", "16_Motor_Claims_Manual_2026.pdf, section 5.3"], "type": "paraphrase", "modality": "text_pdf"}
+{"id": "R13", "q": "Is water entering the engine covered without the add-on?", "gold": ["clause E4", "03_Addon_Covers_Wording.pdf, clause P1"], "type": "paraphrase", "modality": "text_pdf"}
+{"id": "R14", "q": "What happens to the no claim bonus after a paid claim?", "gold": ["clause G2"], "type": "lookup", "modality": "text_pdf"}
+{"id": "R15", "q": "Which material group is a rear spoiler?", "gold": ["05_Surveyor_Guidelines.pdf, clause S1", "16_Motor_Claims_Manual_2026.pdf, Annexure E"], "type": "lookup", "modality": "text_pdf"}
+{"id": "R16", "q": "Is Pune a Metro City for towing?", "gold": ["16_Motor_Claims_Manual_2026.pdf, section 1.14"], "type": "multi-step", "modality": "text_pdf"}
+{"id": "R17", "q": "What is the towing limit outside a metro city now?", "gold": ["16_Motor_Claims_Manual_2026.pdf, Annexure C, endorsement E-07"], "type": "multi-step", "modality": "text_pdf"}
+{"id": "R18", "q": "Was the proposal to raise metro towing to 4,000 approved?", "gold": ["16_Motor_Claims_Manual_2026.pdf, Annexure C, endorsement E-09"], "type": "identifier", "modality": "text_pdf"}
+{"id": "R19", "q": "What can a customer give instead of a lost RC?", "gold": ["16_Motor_Claims_Manual_2026.pdf, section 3.4"], "type": "paraphrase", "modality": "text_pdf"}
+{"id": "R20", "q": "When must a high-mileage car be referred to a manager?", "gold": ["16_Motor_Claims_Manual_2026.pdf, section 4.6"], "type": "paraphrase", "modality": "text_pdf"}
+{"id": "R21", "q": "Does a loss at midnight need a physical survey?", "gold": ["16_Motor_Claims_Manual_2026.pdf, section 4.7", "16_Motor_Claims_Manual_2026.pdf, section 1.16"], "type": "multi-step", "modality": "text_pdf"}
+{"id": "R22", "q": "Which figure counts when a surveyor crosses out a number on a field note?", "gold": ["16_Motor_Claims_Manual_2026.pdf, section 4.8"], "type": "paraphrase", "modality": "text_pdf"}
+{"id": "R23", "q": "Who may be told about a claim when the policyholder authorised someone in writing?", "gold": ["16_Motor_Claims_Manual_2026.pdf, section 9.5"], "type": "lookup", "modality": "text_pdf"}
+{"id": "R24", "q": "How must an Aadhaar number in a scanned letter be shown?", "gold": ["16_Motor_Claims_Manual_2026.pdf, section 9.4"], "type": "lookup", "modality": "text_pdf"}
+{"id": "R25", "q": "Who can read SIU case summaries?", "gold": ["16_Motor_Claims_Manual_2026.pdf, section 10.3"], "type": "identifier", "modality": "text_pdf"}
+{"id": "R26", "q": "From what date do complaint timelines run when the complaint was made on a phone call?", "gold": ["16_Motor_Claims_Manual_2026.pdf, section 11.2"], "type": "paraphrase", "modality": "text_pdf"}
+{"id": "R27", "q": "How is the labour rate at a garage worked out?", "gold": ["16_Motor_Claims_Manual_2026.pdf, section 12.2"], "type": "lookup", "modality": "text_pdf"}
+{"id": "R28", "q": "Which document wins when the FAQ and the policy wording disagree?", "gold": ["16_Motor_Claims_Manual_2026.pdf, section 2.1", "clause A3"], "type": "lookup", "modality": "text_pdf"}
+{"id": "R29", "q": "Does a tracked change in a document have any effect?", "gold": ["16_Motor_Claims_Manual_2026.pdf, section 2.4"], "type": "lookup", "modality": "text_pdf"}
+{"id": "R30", "q": "What is the photo assessment limit for collision claims from 14 December 2026?", "gold": ["Circular_LS-CL-2026-43.pdf, paragraph 1"], "type": "multi-step", "modality": "text_pdf"}
+{"id": "R31", "q": "Was the 75,000 photo assessment limit withdrawn?", "gold": ["Circular_LS-CL-2026-36.pdf, paragraph 1"], "type": "identifier", "modality": "text_pdf"}
+{"id": "R32", "q": "How many days do flood-hit customers in Kolhapur get to report a loss from late November 2026?", "gold": ["Circular_LS-CL-2026-41_scanned.pdf, paragraph 2"], "type": "multi-step", "modality": "scan"}
+{"id": "R33", "q": "What is the executive approval limit for flood claims in Region West-3 this month?", "gold": ["Circular_LS-CL-2026-44_scanned.pdf, paragraph 2"], "type": "multi-step", "modality": "scan"}
+{"id": "R34", "q": "Up to what amount does a Claims Executive approve a payable amount normally?", "gold": ["04_Claims_Desk_SOP.docx, section 5"], "type": "lookup", "modality": "word"}
+{"id": "R35", "q": "How often should a customer with an open claim get an update?", "gold": ["04_Claims_Desk_SOP.docx, section 6"], "type": "paraphrase", "modality": "word"}
+{"id": "R36", "q": "What must staff never say to a customer about legal action?", "gold": ["04_Claims_Desk_SOP.docx, section 8", "14_Grievance_Redressal_Policy.pdf, clause R4", "16_Motor_Claims_Manual_2026.pdf, section 11.3"], "type": "paraphrase", "modality": "word"}
+{"id": "R37", "q": "What signals should raise a fraud flag?", "gold": ["04_Claims_Desk_SOP.docx, section 7"], "type": "lookup", "modality": "word"}
+{"id": "R38", "q": "Within how many days must LaneSure resolve a grievance?", "gold": ["14_Grievance_Redressal_Policy.pdf, clause R2"], "type": "lookup", "modality": "text_pdf"}
+{"id": "R39", "q": "What depreciation will plastic parts have on policies from January 2027?", "gold": ["20_Rate_Card_Addendum_RC-2027-01.pdf"], "history": true, "type": "multi-step", "modality": "image_table"}
+{"id": "R40", "q": "What is the painting labour base rate per panel in 2026?", "gold": ["26_Labour_Rate_Card_2026.xlsx, sheet Rates_2026"], "type": "lookup", "modality": "spreadsheet"}
+{"id": "R41", "q": "What is the city-tier multiplier for tier 3 labour?", "gold": ["26_Labour_Rate_Card_2026.xlsx, sheet Multipliers"], "type": "lookup", "modality": "spreadsheet"}
+{"id": "R42", "q": "Metal depreciation for a car aged between 3 and 4 years", "gold": ["Schedule A", "06_Rate_Tables.xlsx, sheet Metal_by_age"], "type": "lookup", "modality": "spreadsheet"}
+{"id": "R43", "q": "When was garage G-114 suspended from the cashless network?", "gold": ["bulletin_2026-11-16.md"], "type": "identifier", "modality": "markdown"}
+{"id": "R44", "q": "When did G-131 Sai Motors Kolhapur join the network?", "gold": ["bulletin_2026-12-07.md"], "type": "identifier", "modality": "markdown"}
+{"id": "R45", "q": "Correction about when Galaxy Car Works Goa returned to cashless", "gold": ["bulletin_2026-06-22.md", "bulletin_2026-06-29.md", "bulletin_2026-06-15.md"], "type": "identifier", "modality": "markdown"}
+{"id": "R46", "q": "Mere claim mein tyre pe depreciation kitna katega agar Nil Dep hai?", "gold": ["03_Addon_Covers_Wording.pdf, clause N2"], "type": "hinglish", "modality": "text_pdf"}
+{"id": "R47", "q": "Engine Protect kitna pay karega pani se engine kharab hone par?", "gold": ["03_Addon_Covers_Wording.pdf, clause P1", "16_Motor_Claims_Manual_2026.pdf, section 6.4"], "type": "hinglish", "modality": "text_pdf"}
+{"id": "R48", "q": "How many hours before planned hospitalisation must the insurer be informed?", "gold": [], "no_answer": true, "type": "no-answer", "modality": "text_pdf"}
+{"id": "R49", "q": "What is the compulsory deductible for a fully electric car?", "gold": [], "no_answer": true, "type": "no-answer", "modality": "text_pdf"}
+{"id": "R50", "q": "What is LaneSure's waiting period for maternity cover?", "gold": [], "no_answer": true, "type": "no-answer", "modality": "text_pdf"}
+{"id": "R51", "q": "Does a regional memo from North-2 apply to a Pune claim?", "gold": ["16_Motor_Claims_Manual_2026.pdf, section 2.6", "16_Motor_Claims_Manual_2026.pdf, Annexure B, Situation E"], "type": "multi-step", "modality": "text_pdf"}
+{"id": "R52", "q": "Can a document marked DRAFT decide a claim?", "gold": ["16_Motor_Claims_Manual_2026.pdf, section 2.5"], "type": "lookup", "modality": "text_pdf"}
+{"id": "R53", "q": "What should the desk do with an unreadable fax?", "gold": ["16_Motor_Claims_Manual_2026.pdf, section 2.8", "16_Motor_Claims_Manual_2026.pdf, Annexure D"], "type": "paraphrase", "modality": "text_pdf"}
+{"id": "R54", "q": "Are claims emailed during the 3 December outage late?", "gold": ["Circular_LS-CL-2026-42.pdf, paragraph 1"], "type": "identifier", "modality": "text_pdf"}
+{"id": "R55", "q": "Engine Protect cap on water damage claims in the manual", "gold": ["16_Motor_Claims_Manual_2026.pdf, section 6.4"], "type": "lookup", "modality": "text_pdf"}

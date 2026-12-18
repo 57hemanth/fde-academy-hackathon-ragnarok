@@ -65,7 +65,12 @@ def _refs(text: str) -> list[tuple[str, str]]:
 
 
 def _header(d: Doc, section: str, label: str) -> str:
-    bits = [d.title.strip()]
+    title = d.title.strip()
+    if d.kind in ("xlsx", "csv"):  # a sheet's first row is column names, not a title
+        title = re.sub(r"^\d+_|\.\w+$", "", d.file).replace("_", " ")
+    bits = [title]
+    if d.doc_type in ("circular", "regional_memo") and d.subject:
+        bits.append(f"Subject: {' '.join(d.subject.split())}")
     if d.version:
         bits.append(f"version {d.version}")
     if d.effective_from:
@@ -148,8 +153,12 @@ def chunk_doc(d: Doc) -> list[Chunk]:
         for label, block in _split(text, r"^#? ?(\d{1,2})\. [A-Z]"):
             pieces.append(("", f"section {label}" if label else "preamble", block.lstrip("# ")))
     elif t in ("circular", "regional_memo"):
-        for label, block in _split(text, r"^(\d)\. "):
-            pieces.append(("", f"paragraph {label}" if label else "heading", block))
+        parts = _split(text, r"^(\d)\. ")
+        scope = next((b for l, b in parts if l == "1"), "")
+        for label, block in parts:
+            # every later paragraph carries the scope paragraph (places, dates, class of claim) as context
+            ctx = f"\n[Scope of this {('circular' if t == 'circular' else 'memo')}: {' '.join(scope.split())[:300]}]" if label not in ("", "1") and scope else ""
+            pieces.append(("", f"paragraph {label}" if label else "heading", block + ctx))
     elif t in ("grievance_policy", "surveyor_guidelines"):
         for label, block in _split(text, r"^([A-Z]\d{1,2})(?= )"):
             pieces.append(("", f"clause {label}" if label else "preamble", block))

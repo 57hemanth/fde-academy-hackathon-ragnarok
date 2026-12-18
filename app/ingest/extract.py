@@ -147,14 +147,14 @@ def vision_transcribe(img) -> tuple[str | None, str]:
     _llm_env()
     key = os.environ.get("OPENROUTER_API_KEY")
     models = [m for m in os.environ.get("VISION_MODELS", "").split(",") if m.strip().endswith(":free")]
-    if not key or not models:
-        return None, "no vision model configured"
     from openai import OpenAI
     buf = io.BytesIO()
     img.convert("RGB").save(buf, format="PNG")
     url = "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
-    client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=key, timeout=120)
-    errors = []
+    client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=key or "none", timeout=120)
+    errors = [] if (key and models) else ["no hosted vision model configured"]
+    if not (key and models):
+        models = []
     import time
     for attempt in range(3):  # free vision models are often busy: retry the list with backoff
       if attempt:
@@ -170,6 +170,19 @@ def vision_transcribe(img) -> tuple[str | None, str]:
                 return text, model.strip()
         except Exception as e:  # rate limit or provider error: try the next model
             errors.append(f"{model}: {type(e).__name__}")
+    # Local fallback: a small vision model through Ollama, when the free hosted models are busy.
+    local = os.environ.get("LOCAL_VISION_MODEL", "")  # off unless the operator turns it on
+    if not local:
+        return None, "; ".join(errors)
+    try:
+        lc = OpenAI(base_url=os.environ.get("OLLAMA_URL", "http://localhost:11434/v1"), api_key="none", timeout=300)
+        out = lc.chat.completions.create(model=local, temperature=0, max_tokens=1500, messages=[
+            {"role": "user", "content": [{"type": "text", "text": VISION_PROMPT}, {"type": "image_url", "image_url": {"url": url}}]}])
+        text = (out.choices[0].message.content or "").strip()
+        if text:
+            return text, f"ollama:{local}"
+    except Exception as e:
+        errors.append(f"ollama:{local}: {type(e).__name__}")
     return None, "; ".join(errors)
 
 

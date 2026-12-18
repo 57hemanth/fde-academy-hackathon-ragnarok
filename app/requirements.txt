@@ -1,5 +1,13 @@
 fastapi
 uvicorn
-pypdf
-rank-bm25
+pydantic
 openai
+numpy
+rank-bm25
+pypdf
+cryptography
+pypdfium2
+pillow
+pytesseract
+python-docx
+openpyxl

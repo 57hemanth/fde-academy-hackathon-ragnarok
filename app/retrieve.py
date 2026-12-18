@@ -28,7 +28,10 @@ from rank_bm25 import BM25Okapi
 from .corpus import Corpus
 
 CACHE = Path(__file__).resolve().parent / "cache" / "embeddings"
-EMBED_MODEL = os.environ.get("EMBED_MODEL", "BAAI/bge-small-en-v1.5")
+# Dense embeddings come from a free hosted model (no model runs locally). Only ':free' model IDs are accepted, so the
+# account's credit is never spent. If the API is unavailable, search runs on BM25 + filters + graph and says so.
+EMBED_MODEL = os.environ.get("EMBED_MODEL", "nvidia/nemotron-3.5-embed-1b:free")
+EMBED_URL = os.environ.get("EMBED_URL", "https://openrouter.ai/api/v1")
 RRF_K = 60
 
 # Statuses that may decide an answer. Others are reachable only when history is asked for, and are always labelled.
@@ -36,7 +39,8 @@ DECIDING = {"in_force", "reference"}
 ROLE_ACL = {"customer": {"all"}, "claims_executive": {"all", "staff", "claim"}, "claims_manager": {"all", "staff", "claim", "manager"}}
 # Authority prior (manual 2.1, 2.9): the governing wording and add-on wording first, then circulars, manual, SOP;
 # records and bulletins report facts but rarely decide a rule. Applied as a multiplier on the fused score.
-PRIOR = {"wording": 1.0, "addon_wording": 1.0, "rate_card": 0.95, "circular": 0.95, "manual": 0.95, "sop": 0.9,
+PRIOR = {"approval_emails": 0.55, "call_transcripts": 0.6, "it_service_export": 0.4, "office_notice": 0.3,
+         "wording": 1.0, "addon_wording": 1.0, "rate_card": 0.95, "circular": 0.95, "manual": 0.95, "sop": 0.9,
          "grievance_policy": 0.9, "surveyor_guidelines": 0.9, "rate_tables": 0.85, "labour_rate_card": 0.9,
          "regional_memo": 0.85, "bulletin": 0.7, "faq": 0.6, "brochure": 0.5}
 
@@ -53,7 +57,10 @@ SYNONYMS = {
 }
 TOKEN = re.compile(r"[a-z]+/[a-z]+/\d{4}/\d+|[a-z]{1,3}-\d{2,}(?:-\d+)?|\d+(?:\.\d+)+|[a-z]\d{1,2}[a-z]?\b|[a-z0-9₹]+")
 STOP = set("the a an of to in on for and or is are was be by with as at it its this that what which how does do can my me i "
-           "we our you your from under after before into".split())
+           "we our you your from under after before into "
+           # Hinglish function words, so the content words decide the match
+           "mera mere meri mein me pe par ka ki ke ko hai hain tha agar kya kab kaise kitna kitni toh bhi aur ya se".split())
+ID = re.compile(r"\b(?:G-\d{3}|CL-26-\d{7}|E-\d{2}|LS/CL/\d{4}/\d+|[A-Z]{1,2}\d{1,2}[A-Z]?|\d{1,2}\.\d{1,2})\b")
 
 
 def tokens(text: str) -> list[str]:
@@ -78,11 +85,25 @@ class Retriever:
                 self.neighbors[e["dst"]].append({**e, "src": e["dst"], "dst": e["src"], "reverse": True})
 
     # ------------------------------------------------------------ dense
-    def _model(self):
-        if not hasattr(self, "_m"):
-            from fastembed import TextEmbedding
-            self._m = TextEmbedding(EMBED_MODEL)
-        return self._m
+    def _embed(self, texts: list[str]) -> np.ndarray:
+        if not EMBED_MODEL.endswith(":free"):
+            raise RuntimeError(f"embedding model {EMBED_MODEL} is not a free model; refusing to call it")
+        from openai import OpenAI
+        client = OpenAI(base_url=EMBED_URL, api_key=os.environ.get("OPENROUTER_API_KEY", ""), timeout=60)
+        out = []
+        for i in range(0, len(texts), 64):
+            for attempt in range(3):
+                try:
+                    r = client.embeddings.create(model=EMBED_MODEL, input=texts[i:i + 64])
+                    out += [d.embedding for d in sorted(r.data, key=lambda d: d.index)]
+                    break
+                except Exception:
+                    if attempt == 2:
+                        raise
+                    import time
+                    time.sleep(3 * (attempt + 1))
+        v = np.array(out, dtype=np.float32)
+        return v / (np.linalg.norm(v, axis=1, keepdims=True) + 1e-9)
 
     def _embed_all(self) -> np.ndarray | None:
         texts = [f"{ch.header}\n{ch.text}"[:2000] for ch in self.chunks]
@@ -91,11 +112,10 @@ class Retriever:
         if f.exists():
             return np.load(f)
         try:
-            vecs = np.array(list(self._model().embed(texts)), dtype=np.float32)
+            vecs = self._embed(texts)
         except Exception as e:  # dense search is an improvement, never a dependency
             print(f"dense index unavailable: {type(e).__name__}: {e}")
             return None
-        vecs /= np.linalg.norm(vecs, axis=1, keepdims=True) + 1e-9
         CACHE.mkdir(parents=True, exist_ok=True)
         np.save(f, vecs)
         return vecs
@@ -103,9 +123,15 @@ class Retriever:
     def _dense_scores(self, query: str) -> np.ndarray | None:
         if self.vectors is None:
             return None
-        q = np.array(list(self._model().query_embed([query]))[0], dtype=np.float32)
-        q /= np.linalg.norm(q) + 1e-9
-        return self.vectors @ q
+        if not hasattr(self, "_qcache"):
+            self._qcache = {}
+        if query not in self._qcache:
+            try:
+                self._qcache[query] = self._embed([query])[0]
+            except Exception as e:  # degrade to keyword search for this query
+                print(f"query embedding failed: {type(e).__name__}")
+                return None
+        return self.vectors @ self._qcache[query]
 
     # ------------------------------------------------------------ filters
     def allowed(self, i: int, role: str, version: str | None, history: bool, owned: set | None = None) -> tuple[bool, str]:
@@ -147,6 +173,11 @@ class Retriever:
             ds = self._dense_scores(query)
             if ds is not None:
                 ranks["dense"] = [i for i in np.argsort(-ds) if ok[i]][:50]
+        ids = [x for x in ID.findall(query) if not re.fullmatch(r"[A-Z]\d", x) or x[0] in "ABCDEFGKNPRS"]
+        if ids:  # exact identifiers fail closed: chunks that contain the identifier form their own ranked list
+            exact = [i for i in range(n) if ok[i] and all(x in self.chunks[i].text or x in self.chunks[i].label for x in ids)]
+            if exact and len(exact) < 40:
+                ranks["exact_id"] = exact
         fused = defaultdict(float)
         for lst in ranks.values():
             for r, i in enumerate(lst):
