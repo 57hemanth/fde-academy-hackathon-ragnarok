@@ -235,6 +235,17 @@ def describe(ex: dict, vocab: set[str]) -> Doc:
     elif "policy wording" in title:
         d.doc_type = "policy_wording_other"
 
+    # Access is about data, not documents: rules any role may be told; records holding other people's details are
+    # staff-only; a customer's own letter or chat is visible to staff and to the owner of the claim it names.
+    if d.doc_type in ("manual", "sop", "circular", "bulletin", "surveyor_guidelines", "rate_tables", "labour_rate_card",
+                      "garage_register", "regional_memo"):
+        d.acl = "all"
+    if d.doc_type in ("customer_letter", "customer_chat"):
+        d.acl = "claim"
+    if d.doc_type in ("approval_emails", "call_transcripts", "call_recording", "field_note", "fax", "it_service_export",
+                      "garage_audit"):
+        d.acl = "staff"
+
     # Exclusions that override everything above.
     if d.issuer != "LaneSure":
         d.status, d.status_reason = "other_insurer", f"issued by {d.issuer}; never a source of LaneSure rules (manual 2.7)"

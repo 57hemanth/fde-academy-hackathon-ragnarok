@@ -97,7 +97,7 @@ def chunk_doc(d: Doc) -> list[Chunk]:
 
     if t in ("wording", "addon_wording"):
         section = ""
-        for label, block in _split(text, r"^((?:[A-Z]\d{1,2}[A-Z]?)(?= )|Schedule [ABC]|Part [A-H]\b|[A-Z][\w-]+ add-on \(code \w+\))"):
+        for label, block in _split(text, r"^((?:[A-Z]\d{1,2}[A-Z]?)(?= )|Schedule [ABC]|Part [A-H]\b|[A-Z][\w -]+ add-on \(code \w+\))"):
             if label.startswith("Part ") or "add-on (code" in label:
                 section = block.splitlines()[0].strip()
                 rest = "\n".join(block.splitlines()[1:]).strip()
