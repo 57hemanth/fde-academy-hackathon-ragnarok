@@ -18,23 +18,22 @@ ClauseGuard answers questions from LaneSure's customers, claims executives and c
 
 ## How it works
 
+ClauseGuard is an **agentic RAG** system. An agent plans each answer and calls retrieval and data tools; guardrails written in code sit before and after it, so the model cannot talk its way past them.
+
 ```mermaid
 flowchart LR
     C([Customer]) --> A
     E([Claims executive]) --> A
     M([Claims manager]) --> A
-    A["POST /ask"] --> G["Access guard<br/>role, ownership, refusals"]
-    G --> R{"Router"}
-    R -->|claim facts, counts| DB[("Claims database<br/>read-only, SELECT only")]
-    R -->|amounts| CALC["Payable calculator<br/>clause C8"]
-    R -->|rules| RET["Hybrid retrieval<br/>BM25 + embeddings, metadata filters"]
-    CALC --> DB
-    CALC --> RET
-    RET --> IDX[("Clause-level index<br/>PDF, OCR, Word, Excel, audio")]
-    DB --> W["Answer writer<br/>free LLM, cites the clause"]
-    CALC --> W
-    RET --> W
-    W --> PII["PII mask"] --> OUT([answer, value, sources, refused])
+    A["POST /ask"] --> IG["Input guard<br/>identity from request, refusal policy"]
+    IG --> AG{{"Agent loop<br/>free LLM with tool calling<br/>max 6 steps, model fallback"}}
+    AG -->|"recall · grep · read"| RET["Hybrid retrieval<br/>BM25 + embeddings, filters for rules in force"]
+    AG -->|"neighborhood"| KG[("Evidence graph<br/>amends · withdraws · replaces · defines<br/>with validity dates")]
+    AG -->|"claim_file · sql"| DB[("Claims database<br/>read-only, role-scoped")]
+    AG -->|"calculate_payable · approval_authority<br/>garage_status · labour_rate"| CALC["Deterministic tools<br/>clause C8 worksheet"]
+    RET --> IDX[("Clause-level index<br/>text PDF, OCR scans, handwriting,<br/>audio, Word, Excel")]
+    AG --> OG["Output guard<br/>citations checked, PII masked"]
+    OG --> OUT([answer, value, sources, refused])
 ```
 
 _This diagram is the target design and is updated as the build progresses._
