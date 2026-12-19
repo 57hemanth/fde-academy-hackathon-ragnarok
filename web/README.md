@@ -1,12 +1,14 @@
-# ClauseGuard web
+# Compass web
 
-Next.js (App Router, TypeScript, Tailwind CSS 4) front end for ClauseGuard. It is built as a static export and served by the FastAPI app from `app/static`.
+Next.js (App Router, TypeScript, Tailwind CSS 4) front end for Compass. It is built as a static export and served by the FastAPI app from `app/static`.
 
 Pages:
 
-- `/`: Console, with persona switcher, answers, worksheet, flags, next steps, evidence, the "Why this answer" trace, and voice in and out.
-- `/documents/`: Document health, showing how every data-room file was read and whether it is used.
-- `/about/`: How the request flows (input guard → agent → skills → output guard).
+- `/`: Landing page (product overview). Old links of the form `/?as=…&q=…` are forwarded to `/app/?as=…&q=…`.
+- `/login/`: Sample sign-in (UI only, no real authentication). Picks a demo account and opens the desk as that person.
+- `/app/`: Claims desk console, with persona switcher, answers, worksheet, flags, next steps, sources and trace inspector, and voice in and out. It works without signing in (default: Priya).
+- `/app/documents/`: Document health, showing how every data-room file was read and whether it is used. (The API's JSON stays at `/documents`, with no slash.)
+- `/app/how-it-works/`: How a request flows (input guard → supervisor → specialists → synthesiser → output guard).
 
 ## Develop
 
@@ -25,7 +27,7 @@ NEXT_PUBLIC_API_BASE=https://your-backend npm run dev           # call a backend
 
 In production builds the API base is same-origin (`/ask`, `/trace/{id}`, `/documents`, `/health`) unless `NEXT_PUBLIC_API_BASE` is set at build time.
 
-Deep links: `/?as=vikram&q=What%20is%20the%20status%20of%20my%20claim%3F` selects a persona (`priya`, `rajesh`, `vikram`, `karan`) and asks the question.
+Deep links: `/app/?as=vikram&q=What%20is%20the%20status%20of%20my%20claim%3F` selects a persona (`priya`, `rajesh`, `vikram`, `karan`) and asks the question.
 
 ## Build and ship into the FastAPI app
 

@@ -59,7 +59,7 @@ export function LoadingCard({ startedAt, onCancel }: { startedAt: number; onCanc
 export function ErrorCard({ kind, message, onRetry }: { kind: "timeout" | "network" | "http"; message?: string; onRetry: () => void }) {
   const meta = {
     timeout: { Icon: Clock, title: "This took too long", text: "We stopped waiting after 90 seconds. Nothing on the claim was changed." },
-    network: { Icon: WifiOff, title: "Can't reach ClauseGuard", text: "Check your connection, then try again." },
+    network: { Icon: WifiOff, title: "Can't reach Compass", text: "Check your connection, then try again." },
     http: { Icon: AlertCircle, title: "Something went wrong", text: message || "The service returned an error." },
   }[kind];
   return (

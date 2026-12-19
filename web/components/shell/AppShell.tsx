@@ -3,27 +3,19 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronsUpDown, FileText, Menu, MessageSquare, Monitor, Moon, SquarePen, Sun, Workflow, X } from "lucide-react";
+import { Check, ChevronsUpDown, LogOut, FileText, Menu, MessageSquare, Monitor, Moon, SquarePen, Sun, Workflow, X } from "lucide-react";
 import type { Role } from "@/lib/api";
 import { PERSONAS, ROLE_LABEL, customPersona, displayName, initials, type Persona } from "@/lib/personas";
-import { useWorkspace, type ThemePref } from "./Workspace";
+import { PERSONA_KEY, useWorkspace, type ThemePref } from "./Workspace";
+import { Mark } from "@/components/brand/Logo";
 
+const DESK = "/app/";
 const NAV = [
-  { href: "/", label: "Assistant", Icon: MessageSquare },
-  { href: "/documents/", label: "Documents", Icon: FileText },
-  { href: "/about/", label: "How it works", Icon: Workflow },
+  { href: DESK, label: "Assistant", Icon: MessageSquare },
+  { href: "/app/documents/", label: "Documents", Icon: FileText },
+  { href: "/app/how-it-works/", label: "How it works", Icon: Workflow },
 ];
-
-export function Mark({ className = "" }: { className?: string }) {
-  // Product mark: a clause bracket inside a rounded square.
-  return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
-      <rect width="24" height="24" rx="6" fill="var(--accent)" />
-      <path d="M9.5 7H7.5V17H9.5M14.5 7H16.5V17H14.5" stroke="var(--accent-ink)" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="12" cy="12" r="1.4" fill="var(--accent-ink)" />
-    </svg>
-  );
-}
+const norm = (p: string) => (p.endsWith("/") ? p : p + "/");
 
 export function Avatar({ p, size = 28 }: { p: Persona; size?: number }) {
   const staff = p.role !== "customer";
@@ -71,10 +63,14 @@ function AccountMenu() {
   }, [open]);
 
   const choose = (p: Persona) => {
+    if (p.key !== "custom")
+      try {
+        localStorage.setItem(PERSONA_KEY, p.key);
+      } catch {}
     newConversation(p);
     setOpen(false);
     setCustom(false);
-    if (path !== "/") router.push("/");
+    if (norm(path) !== DESK) router.push(DESK);
   };
 
   return (
@@ -153,6 +149,21 @@ function AccountMenu() {
             </form>
           )}
           <div className="my-1 h-px bg-line" />
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              try {
+                localStorage.removeItem(PERSONA_KEY);
+              } catch {}
+              setOpen(false);
+              router.push("/login/");
+            }}
+            className="press flex min-h-10 w-full items-center gap-2.5 rounded-md px-2 text-left text-[13px] text-ink-2 hover:bg-surface-2 hover:text-ink"
+          >
+            <LogOut className="size-4 text-ink-3" aria-hidden="true" /> Sign out
+          </button>
+          <div className="my-1 h-px bg-line" />
           <div className="flex items-center justify-between gap-2 px-2 py-1">
             <span className="text-[12px] font-medium text-ink-3">Theme</span>
             <div className="flex rounded-md border border-line p-0.5" role="radiogroup" aria-label="Theme">
@@ -205,25 +216,24 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
   const path = usePathname() || "/";
   const router = useRouter();
   const { conversations, active, newConversation, selectConversation } = useWorkspace();
-  const norm = (p: string) => (p.endsWith("/") ? p : p + "/");
   const listed = conversations.filter((c) => c.entries.length > 0);
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-14 items-center gap-2.5 px-4">
+      <Link href="/" className="press mx-2 mt-1 flex h-13 items-center gap-2.5 rounded-lg px-2 hover:bg-surface-3" aria-label="Compass home">
         <Mark className="size-7 shrink-0" />
-        <div className="min-w-0 leading-tight">
-          <p className="text-[14px] font-semibold tracking-[-0.01em]">ClauseGuard</p>
-          <p className="truncate text-[12px] text-ink-3">LaneSure · Claims desk</p>
-        </div>
-      </div>
+        <span className="min-w-0 leading-tight">
+          <span className="block text-[14px] font-semibold tracking-[-0.02em]">Compass</span>
+          <span className="block truncate text-[12px] text-ink-3">LaneSure · Claims desk</span>
+        </span>
+      </Link>
 
       <div className="px-3 pb-2">
         <button
           type="button"
           onClick={() => {
             newConversation();
-            if (path !== "/") router.push("/");
+            if (norm(path) !== DESK) router.push(DESK);
             onNavigate?.();
           }}
           className="press btn h-9 w-full justify-start gap-2 px-2.5 text-ink-2 shadow-card"
@@ -262,14 +272,14 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
         ) : (
           <ul className="space-y-px">
             {listed.map((c) => {
-              const on = active?.id === c.id && norm(path) === "/";
+              const on = active?.id === c.id && norm(path) === DESK;
               return (
                 <li key={c.id}>
                   <button
                     type="button"
                     onClick={() => {
                       selectConversation(c.id);
-                      if (path !== "/") router.push("/");
+                      if (norm(path) !== DESK) router.push(DESK);
                       onNavigate?.();
                     }}
                     aria-current={on ? "true" : undefined}
@@ -332,8 +342,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           <button type="button" className="icon-btn size-10" aria-label="Open navigation" onClick={() => setSheet(true)}>
             <Menu className="size-5" aria-hidden="true" />
           </button>
-          <Mark className="size-6" />
-          <span className="text-[14px] font-semibold">ClauseGuard</span>
+          <Link href="/" className="flex items-center gap-2" aria-label="Compass home">
+            <Mark className="size-6" />
+            <span className="text-[14px] font-semibold tracking-[-0.02em]">Compass</span>
+          </Link>
         </div>
         <div id="main" className="flex min-h-0 flex-1 flex-col">
           {children}

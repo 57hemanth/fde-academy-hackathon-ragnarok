@@ -40,6 +40,9 @@ interface WorkspaceCtx {
   epoch: number;
 }
 
+/** localStorage key for the demo account picked on /login/. */
+export const PERSONA_KEY = "cg-persona";
+
 const Ctx = createContext<WorkspaceCtx | null>(null);
 
 export function useWorkspace() {
@@ -66,7 +69,12 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     if (inited.current) return;
     inited.current = true;
     const params = new URLSearchParams(window.location.search);
-    const p = PERSONAS.find((x) => x.key === params.get("as")) || PERSONAS[0];
+    // ?as= deep link wins, then the account chosen on /login/, then Priya.
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem(PERSONA_KEY);
+    } catch {}
+    const p = PERSONAS.find((x) => x.key === params.get("as")) || PERSONAS.find((x) => x.key === saved) || PERSONAS[0];
     const c = makeConv(p);
     /* eslint-disable react-hooks/set-state-in-effect -- URL and storage are only readable on the client */
     setPersona(p);

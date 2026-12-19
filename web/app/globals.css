@@ -475,3 +475,56 @@ button:not(:disabled) {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
   }
 }
+
+/* ---------- Landing motion: a short rise on load, and a gentle reveal as sections scroll in ---------- */
+.rise {
+  animation: rise 520ms var(--ease-out) both;
+}
+.rise-2 {
+  animation-delay: 90ms;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@supports (animation-timeline: view()) {
+  .reveal-in {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 40%;
+  }
+}
+/* Connectors between pipeline steps */
+.flow-step + .flow-step::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -12px;
+  height: 12px;
+  border-left: 1px solid var(--line-strong);
+}
+@media (min-width: 1024px) {
+  .flow-step + .flow-step::before {
+    left: -1px;
+    top: 50%;
+    width: 18px;
+    height: 0;
+    margin-left: -8px;
+    border-left: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+  .flow-step + .flow-step::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: calc(50% - 3px);
+    border: 3.5px solid transparent;
+    border-left: 5px solid var(--line-strong);
+  }
+}

@@ -208,7 +208,10 @@ export default function Console() {
     return () => removeEventListener("keydown", onKey);
   }, [synth]);
 
-  const selected = entries.find((e) => e.id === selectedId && e.status === "done") || null;
+  // The inspector follows the chosen answer, or the latest one. Before any answer exists it is hidden.
+  const latestDone = [...entries].reverse().find((e) => e.status === "done") || null;
+  const selected = entries.find((e) => e.id === selectedId && e.status === "done") || latestDone;
+  const showInspector = staff && !!selected;
   useEffect(() => {
     if (staff && selected && tab === "trace") loadTrace(selected.id, selected.data?.trace_id);
   }, [staff, selected, tab, loadTrace]);
@@ -283,12 +286,11 @@ export default function Console() {
             {speakAnswers ? <Volume2 className="size-4" aria-hidden="true" /> : <VolumeX className="size-4" aria-hidden="true" />}
             <span className="hidden sm:inline">Read aloud</span>
           </button>
-          {staff && (
+          {showInspector && (
             <button
               type="button"
               className="press btn btn-ghost h-8 px-2 lg:hidden"
               onClick={() => setSheetOpen(true)}
-              disabled={!selected}
               aria-label="Show sources"
             >
               <PanelRight className="size-4" aria-hidden="true" /> Sources
@@ -370,10 +372,10 @@ export default function Console() {
                       fromVoice={e.fromVoice}
                       data={e.data}
                       staff={staff}
-                      selected={selectedId === e.id}
+                      selected={showInspector && selected?.id === e.id}
                       speaking={synth.speakingId === e.id}
                       canSpeak={synth.supported}
-                      activeCite={selectedId === e.id ? openCite : null}
+                      activeCite={selected?.id === e.id ? openCite : null}
                       onSelect={() => setSelectedId(e.id)}
                       onTrace={() => openInspector(e.id, "trace")}
                       onCite={(i) => openInspector(e.id, "sources", i)}
@@ -472,9 +474,9 @@ export default function Console() {
       </section>
 
       {/* ---------- Inspector (staff) ---------- */}
-      {staff && (
+      {showInspector && (
         <>
-          <aside aria-label="Inspector" className="hidden w-[360px] shrink-0 border-l border-line bg-surface lg:block">
+          <aside aria-label="Inspector" className="enter hidden w-[360px] shrink-0 border-l border-line bg-surface lg:block">
             {inspector()}
           </aside>
           {sheetOpen && (

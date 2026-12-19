@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
 // In dev, API calls go to /__api/* and are proxied to API_PROXY (no CORS needed).
-const API_PROXY = process.env.API_PROXY || "https://clauseguard-969690481662.asia-south1.run.app";
+const API_PROXY = process.env.API_PROXY || "https://compass-969690481662.asia-south1.run.app";
 
 const nextConfig: NextConfig = {
   // Static export: the FastAPI service serves web/out from app/static.
