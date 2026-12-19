@@ -180,8 +180,9 @@ class Agent:
     # ------------------------------------------------------------ main entry
     def ask(self, question: str, user_id: str, role: str, conversation_id: str | None) -> dict:
         t0 = time.time()
-        from app.agent.spoken import normalise_ids
+        from app.agent.spoken import normalise_ids, normalise_with_model
         question = normalise_ids(question)   # voice: "cl26 triple zero one two three one" -> CL-26-0001231
+        question = normalise_with_model(question, self.models)   # model fallback only when rules found no valid ID
         tid = uuid.uuid4().hex[:12]
         trace = {"trace_id": tid, "prompt_version": PROMPT_VERSION, "role": role, "conversation_id": conversation_id,
                  "question": question, "steps": [], "index": {"chunks": len(self.c.chunks), "documents": len(self.c.docs)}}

@@ -46,3 +46,25 @@ def normalise_ids(question: str) -> str:
     q = re.sub(r"(?i)\bl\s*s\s*-?\s*p\s*c\s*-?\s*2\s*6\s*-?\s*((?:\d\s*){5}\d)(?!\d)",
                lambda m: "LS-PC-26-" + re.sub(r"\D", "", m.group(1)), q)
     return q
+
+
+NEEDS_MODEL = re.compile(r"(?i)\b(claim|garage|policy|cl|see el)\b")
+HAS_ID = re.compile(r"\bCL-26-\d{7}\b|\bG-\d{3}\b|\bLS-PC-26-\d{6}\b")
+SPOKEN_DIGITS = re.compile(r"(?i)\b(zero|oh|one|two|three|four|five|six|seven|eight|nine|double|triple|twenty)\b|\d")
+
+ID_PROMPT = """A question was transcribed from speech. Rewrite ONLY the identifiers in their written form and keep every
+other word exactly as it is. Claim numbers look like CL-26-0001231 (CL-26- then 7 digits). Garage IDs look like G-114.
+Policy numbers look like LS-PC-26-015836. The company name is LaneSure. Reply with the rewritten question only."""
+
+
+def normalise_with_model(question: str, models) -> str:
+    """Second layer: when the rules could not rebuild an ID that the question clearly mentions, ask a fast model to
+    rewrite only the identifiers. The result is used only if it now contains a valid ID."""
+    if HAS_ID.search(question) or not NEEDS_MODEL.search(question) or len(SPOKEN_DIGITS.findall(question)) < 3:
+        return question
+    from app.agent.extras import complete
+    fast = sorted(models, key=lambda m: 0 if "gpt-oss-20b" in m[1] else 1 if "groq" in m[0] else 2)
+    text, _ = complete(fast, [{"role": "system", "content": ID_PROMPT}, {"role": "user", "content": question}], 200)
+    if text and HAS_ID.search(text) and len(text) < 3 * len(question) + 40:
+        return text.strip().splitlines()[0]
+    return question
