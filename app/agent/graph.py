@@ -85,16 +85,16 @@ def build(agent):
         trace, ctx = config["configurable"]["trace"], config["configurable"]["ctx"]
         t = time.time()
         q = state["question"]
-        text, model = extras.complete(agent.models, [{"role": "system", "content": PLAN_PROMPT},
-                                                     {"role": "user", "content": q}], 300)
-        plan = []
-        j = extras._json(text)
-        if isinstance(j, dict):
-            plan = [p for p in j.get("plan", []) if isinstance(p, dict) and p.get("agent") in SPECIALISTS][:3]
-        source = model
-        if not plan:
-            source = "rules"
-            plan = rule_plan(q)
+        plan, source = rule_plan(q, strict=True), "rules"
+        if not plan:  # mixed or unclear questions: the model plans (and rewrites the search query)
+            text, model = extras.complete(agent.models, [{"role": "system", "content": PLAN_PROMPT},
+                                                         {"role": "user", "content": q}], 300)
+            j = extras._json(text)
+            if isinstance(j, dict):
+                plan = [p for p in j.get("plan", []) if isinstance(p, dict) and p.get("agent") in SPECIALISTS][:2]
+            source = model
+            if not plan:
+                plan, source = rule_plan(q), "rules (fallback)"
         trace["steps"].append({"type": "llm" if source != "rules" else "guard", "name": f"supervisor ({source})",
                                "ms": int((time.time() - t) * 1000), "summary": json.dumps(plan, ensure_ascii=False)[:300]})
         return {"plan": plan}
@@ -121,6 +121,10 @@ def build(agent):
         reports = [f for f in state.get("findings", []) if f.get("report")]
         if len(reports) == 1:
             return {"result": reports[0]["report"]}
+        if reports and time.time() - config["configurable"].get("t0", time.time()) > 40:
+            # Past the graph deadline: answer with the fullest specialist report rather than risk the 60 s limit.
+            trace["steps"].append({"type": "guard", "name": "deadline", "ms": 0, "summary": "synthesiser skipped (over 40 s)"})
+            return {"result": max(reports, key=lambda f: len(json.dumps(f["report"], default=str)))["report"]}
         if not reports:
             return {"result": None}
         msgs = [{"role": "system", "content": agent.system_prompt(ctx) + "\n\n" + SYNTH_PROMPT},
@@ -148,7 +152,22 @@ def build(agent):
     return g.compile()
 
 
-def rule_plan(q: str) -> list:
+def rule_plan(q: str, strict: bool = False) -> list:
+    """Route clear questions without a model call. With strict=True, return [] for mixed questions (the model plans)."""
+    has_claim_id = re.search(r"\bCL-?\s?26-?\s?\d{7}\b", q, re.I)
+    rule_words = re.search(r"(?i)\b(clause|wording|circular|endorsement|rule|limit|cap|depreciation|towing|deductible|"
+                           r"how (?:soon|often|many days)|within how|survey|cashless)\b", q)
+    amount = re.search(r"(?i)\b(pay|paid|owe|payable|amount|settlement|admissible|katega|kitna|how much)\b", q)
+    if strict:
+        if re.search(r"\bLS-PC-\d{2}-\d{6}\b", q, re.I):
+            return []  # a policy number plus a rule: let the model plan
+        if has_claim_id and amount and not re.search(r"(?i)approv|authority", q):
+            return [{"agent": "calculations", "task": "Work out the payable amount with calculate_payable."}]
+        if has_claim_id or re.search(r"\bG-\d{3}\b|\bhow many\b|\bmy claim\b", q, re.I):
+            return [{"agent": "claim_file", "task": "Answer from the claim file, the database and the check_* skills."}]
+        if not re.search(r"\bLS-PC-\d{2}-\d{6}\b|\bpolicy (?:that )?start", q, re.I) and rule_words:
+            return [{"agent": "documents", "task": "Find the rule in force that decides this."}]
+        return []
     plan = []
     has_claim = re.search(r"\bCL-?\s?26-?\s?\d{7}\b|\bmy claim\b", q, re.I)
     if re.search(r"(?i)\b(pay|owe|payable|amount|katega|kitna|how much)\b", q) and has_claim:

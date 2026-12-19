@@ -58,7 +58,7 @@ How you work
 - Decline (refused=true) only: legal advice, approving or changing anything, another person's data, restricted information.
 
 Finish by calling final_answer exactly once:
-- answer: a clear reply in plain words in the same language as the question (Hinglish in, Hinglish out). Name the deciding
+- answer: a clear, short reply (at most about 120 words) in plain words in the same language as the question (Hinglish in, Hinglish out). Name the deciding
   clause in the text, e.g. "under clause F1 of policy wording v4". For a calculation, give the key steps.
 - value: the short answer only. For a yes/no question, value is "yes" or "no". Otherwise: a number for rupees or counts (e.g. 35970), "yes"/"no", a status such as "settled", a role
   such as "Claims Manager", a rate such as "40%", a period such as "48 hours", a time such as "11:40 pm", a date such as
@@ -185,7 +185,7 @@ class Agent:
         history = self.memory.get(key, []) if key else []
 
         state = self.graph.invoke({"question": question, "findings": []},
-                                  config={"configurable": {"ctx": ctx, "trace": trace, "history": history}})
+                                  config={"configurable": {"ctx": ctx, "trace": trace, "history": history, "t0": t0}})
         if state.get("declined"):
             return self._finish(state["declined"], ctx, trace, t0, key, question, history)
         result = state.get("result")
