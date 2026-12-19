@@ -110,6 +110,9 @@ SPECS = {
                                  "policy_start": {"type": "string", "description": "policy start date, e.g. 16 December 2026", "optional": True},
                                  "include_history": {"type": "boolean", "optional": True,
                                                      "description": "also return withdrawn, proposed, draft or future rules (labelled)"}}, ALL),
+    "get_policy": ("A policy's dates, governing wording version (by start date), intimation limit, add-ons and key clauses, "
+                   "each cited. Use it whenever a question gives a policy number.",
+                   {"policy_no": {"type": "string", "description": "e.g. LS-PC-26-015836"}}, ALL),
     "read_clause": ("Read one clause in full by its citation (as returned by search), with the clauses it links to.",
                     {"cite": {"type": "string"}}, ALL),
     "get_claim": ("The claim file: status, dates, cause, city, garage, policy (governing wording, add-ons, engine, IDV), policyholder "

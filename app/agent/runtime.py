@@ -185,7 +185,12 @@ class Agent:
         key = f"{conversation_id}|{user_id}" if conversation_id else None
         history = self.memory.get(key, []) if key else []
 
-        state = self.graph.invoke({"question": question, "findings": []},
+        routed = question
+        if history and not CLAIM_RX.search(question) and history[-1].get("claims"):
+            # Follow-up rewrite: a question that names no claim continues the conversation's last claim.
+            routed = f"{question} (This follows up on claim {history[-1]['claims'][-1]}.)"
+            trace["steps"].append({"type": "guard", "name": "follow-up rewrite", "ms": 0, "summary": routed[-80:]})
+        state = self.graph.invoke({"question": routed, "findings": []},
                                   config={"configurable": {"ctx": ctx, "trace": trace, "history": history, "t0": t0}})
         if state.get("declined"):
             return self._finish(state["declined"], ctx, trace, t0, key, question, history)

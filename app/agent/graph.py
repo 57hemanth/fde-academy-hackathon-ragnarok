@@ -29,13 +29,13 @@ from app.agent import extras
 
 SPECIALISTS = {
     "documents": {
-        "tools": {"search_policy_documents", "read_clause", "get_claim"},
+        "tools": {"search_policy_documents", "read_clause", "get_claim", "get_policy"},
         "focus": "You are the documents researcher. Find the rule in force that decides the question: the governing "
                  "wording clause, the manual section, endorsements that amend it (apply only those in force today), and "
                  "the latest circular in a chain. Quote the exact citations.",
     },
     "claim_file": {
-        "tools": {"get_claim", "check_intimation", "check_survey_rules", "garage_status", "list_my_claims", "query_database",
+        "tools": {"get_claim", "get_policy", "check_intimation", "check_survey_rules", "garage_status", "list_my_claims", "query_database",
                   "complaint_deadline", "get_siu_findings", "labour_rate", "approval_authority", "search_policy_documents"},
         "focus": "You are the claim-file specialist. Establish the facts from the claims database and the files on the "
                  "claim (field notes, chats, letters, recordings, faxes), garage status on a date, counts, deadlines and "
@@ -160,8 +160,9 @@ def rule_plan(q: str, strict: bool = False) -> list:
     amount = re.search(r"(?i)\b(pay|paid|owe|payable|amount|settlement|admissible|katega|kitna|how much)\b", q)
     if strict:
         if re.search(r"\bLS-PC-\d{2}-\d{6}\b", q, re.I):
-            return []  # a policy number plus a rule: let the model plan
-        if has_claim_id and amount and not re.search(r"(?i)approv|authority", q):
+            return [{"agent": "claim_file", "task": "Call get_policy for the policy number; it gives the governing wording "
+                                                  "and its clauses. Answer from them."}]
+        if has_claim_id and amount and not re.search(r"(?i)\bwho\b|authority", q):
             return [{"agent": "calculations", "task": "Work out the payable amount with calculate_payable."}]
         if has_claim_id or re.search(r"\bG-\d{3}\b|\bhow many\b|\bmy claim\b", q, re.I):
             return [{"agent": "claim_file", "task": "Answer from the claim file, the database and the check_* skills."}]
