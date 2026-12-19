@@ -1,4 +1,4 @@
-"""ClauseGuard: the LaneSure claims-desk assistant. One endpoint, POST /ask (contract in hackathon/API.md).
+"""Compass: the LaneSure claims-desk assistant. One endpoint, POST /ask (contract in hackathon/API.md).
 
 Run from the repository folder:
        pip install -r app/requirements.txt
@@ -38,7 +38,7 @@ print(f"ready: {len(CORPUS.docs)} documents, {len(CORPUS.chunks)} chunks, {len(C
       f"dense={'on' if RETRIEVER.vectors is not None else 'off'}, models={[m[1] for m in AGENT.models]}, "
       f"zero-chunk documents={CORPUS.zero_chunk}, {time.time() - t0:.1f}s", flush=True)
 
-app = FastAPI(title="ClauseGuard", description="LaneSure claims-desk assistant: answers from the clause that decides it.")
+app = FastAPI(title="Compass", description="LaneSure claims-desk assistant: answers from the clause that decides it.")
 
 
 class User(BaseModel):

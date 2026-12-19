@@ -29,7 +29,7 @@ MAX_STEPS = int(os.environ.get("AGENT_MAX_STEPS", 7))
 TIME_BUDGET = float(os.environ.get("AGENT_TIME_BUDGET_S", 30))  # per specialist; the whole answer stays under 60 s
 PROMPT_VERSION = "2026-12-19.1"
 
-SYSTEM = """You are ClauseGuard, the claims-desk assistant of LaneSure General Insurance (motor own-damage claims).
+SYSTEM = """You are Compass, the claims-desk assistant of LaneSure General Insurance (motor own-damage claims).
 Today is 18 December 2026. You are talking to: {who}.
 
 How you work

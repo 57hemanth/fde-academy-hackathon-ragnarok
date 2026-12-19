@@ -6,7 +6,7 @@ answering through the agent are not deterministic: a rerun can differ by a scena
 
 ## Scorecard
 
-Run against the live URL (`https://clauseguard-969690481662.asia-south1.run.app/ask`) with the kit's `tools/runner.py`
+Run against the live URL (`https://compass-969690481662.asia-south1.run.app/ask`) with the kit's `tools/runner.py`
 and `tools/score.py`; the full table is in [SCORECARD.md](SCORECARD.md).
 
 | Level | Points |

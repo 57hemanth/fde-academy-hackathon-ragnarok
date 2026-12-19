@@ -1,4 +1,4 @@
-# ClauseGuard: packs the assistant and LaneSure's data into one container for Google Cloud Run.
+# Compass: packs the assistant and LaneSure's data into one container for Google Cloud Run.
 FROM python:3.12-slim
 # Tesseract reads scanned pages of any file that is not already in the extraction cache.
 RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr && rm -rf /var/lib/apt/lists/*

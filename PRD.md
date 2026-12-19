@@ -1,4 +1,4 @@
-# Product requirements: ClauseGuard
+# Product requirements: Compass
 
 ## Problem
 
@@ -13,7 +13,7 @@ failures are not "can't find text". They are:
   the total-loss test.
 - **Sharing data with the wrong person:** another customer's claim, full phone numbers, Aadhaar numbers, SIU findings.
 
-ClauseGuard gives each person the rule in force for their policy on the right date, works amounts out exactly, names the
+Compass gives each person the rule in force for their policy on the right date, works amounts out exactly, names the
 clause that decides the answer, and declines what they may not see or do.
 
 ## Users and roles

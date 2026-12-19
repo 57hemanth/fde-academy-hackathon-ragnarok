@@ -1,14 +1,14 @@
-# ClauseGuard: LaneSure claims desk assistant
+# Compass: LaneSure claims desk assistant
 
 **Built at FDE Academy Hackathon RAGnarök** · FDE Academy Founding Summit, Goa · 18 to 19 December 2026 · Hiring partner: Algoleap
 
-ClauseGuard answers LaneSure's customers, claims executives and claims managers from the policy documents and the claims
+Compass answers LaneSure's customers, claims executives and claims managers from the policy documents and the claims
 database. It applies the rule that is in force for the policy on the right date, works out payable amounts exactly,
 names the clause that decides each answer, and declines what the person asking may not see or do.
 
 | | |
 |---|---|
-| Live assistant | https://clauseguard-969690481662.asia-south1.run.app/ask · product site https://clauseguard-969690481662.asia-south1.run.app · claims desk https://clauseguard-969690481662.asia-south1.run.app/app/ · API docs https://clauseguard-969690481662.asia-south1.run.app/docs |
+| Live assistant | https://compass-969690481662.asia-south1.run.app/ask · product site https://compass-969690481662.asia-south1.run.app · claims desk https://compass-969690481662.asia-south1.run.app/app/ · API docs https://compass-969690481662.asia-south1.run.app/docs |
 | Video walkthrough | _Link added after recording_ |
 | Team | Hemanth ([@57hemanth](https://github.com/57hemanth)) |
 
