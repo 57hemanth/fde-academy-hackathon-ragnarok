@@ -111,7 +111,7 @@ class Retriever:
             for attempt in range(3):
                 try:
                     r = client.embeddings.create(model=model, input=texts[i:i + 64])
-                    out += [d.embedding for d in sorted(r.data, key=lambda d: d.index)]
+                    out += [d.embedding for d in sorted(r.data, key=lambda d: d.index or 0)]  # some providers omit index 0
                     break
                 except Exception:
                     if attempt == 2:

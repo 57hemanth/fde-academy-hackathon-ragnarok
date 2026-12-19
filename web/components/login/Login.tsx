@@ -58,11 +58,11 @@ export default function Login() {
           <Logo />
         </Link>
         <div className="max-w-md">
-          <h2 className="text-[34px] font-semibold leading-[1.1] tracking-[-0.03em]">Claims answers from the clause that decides it.</h2>
+          <h2 className="font-display text-[44px] leading-[1.05]">Claims answers from the clause that decides it.</h2>
           <ul className="mt-8 space-y-4">
             {TRUST.map((t) => (
               <li key={t} className="flex gap-3 text-[15px] text-ink-2">
-                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-accent-soft text-accent" aria-hidden="true">
+                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-accent-soft text-accent-fg" aria-hidden="true">
                   <Check className="size-3" />
                 </span>
                 {t}
@@ -150,7 +150,7 @@ export default function Login() {
                             {p.id} · {EMAIL[p.key]}
                           </span>
                         </span>
-                        {on && <Check className="size-4 shrink-0 text-accent" aria-hidden="true" />}
+                        {on && <Check className="size-4 shrink-0 text-accent-fg" aria-hidden="true" />}
                       </button>
                     </li>
                   );
@@ -165,7 +165,7 @@ export default function Login() {
           </div>
           <p className="mt-4 text-center text-[13px] text-ink-3">
             Opening a shared link?{" "}
-            <Link href="/app/" className="font-medium text-accent hover:underline">
+            <Link href="/app/" className="font-medium text-accent-fg hover:underline">
               Go straight to the desk
             </Link>
           </p>

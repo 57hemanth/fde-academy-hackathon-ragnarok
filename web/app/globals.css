@@ -1,32 +1,35 @@
 @import "tailwindcss";
 
-/* ---------- Design tokens: warm-neutral greys, one teal accent, semantic status colours ---------- */
+/* ---------- Design tokens: warm-neutral greys, one vermilion accent, semantic status colours ---------- */
 :root {
-  --bg: #fafaf9;
-  --sidebar: #f5f5f4;
-  --surface: #ffffff;
-  --surface-2: #f5f5f4;
-  --surface-3: #eeedeb;
-  --line: #e7e5e4;
-  --line-strong: #d6d3d1;
-  --ink: #1c1917;
-  --ink-2: #57534e;
-  --ink-3: #736b66;
-  --accent: #0d6b69;
-  --accent-hover: #0a5755;
+  --bg: #f5f1ea;
+  --sidebar: #efe9df;
+  --surface: #fffdf9;
+  --surface-2: #f3eee6;
+  --surface-3: #ece6dc;
+  --line: #e2dacc;
+  --line-strong: #d1c6b4;
+  --ink: #16181d;
+  --ink-2: #4a4e57;
+  --ink-3: #686c76;
+  --accent: #d9452b;
+  --accent-hover: #c23a22;
   --accent-ink: #ffffff;
-  --accent-soft: #e8f3f2;
-  --green: #15803d;
-  --green-soft: #ecfdf3;
-  --amber: #a14f05;
-  --amber-soft: #fffbeb;
-  --amber-line: #f5d890;
-  --red: #b42318;
-  --red-soft: #fef3f2;
-  --focus: #0d6b69;
-  --scrim: rgb(12 10 9 / 0.4);
-  --shadow-pop: 0 1px 2px rgb(28 25 23 / 0.06), 0 8px 24px -4px rgb(28 25 23 / 0.12);
-  --shadow-card: 0 1px 2px rgb(28 25 23 / 0.04);
+  --accent-fg: #b3361f;
+  --accent-soft: #fbe9e4;
+  --navy: #233b5e;
+  --navy-soft: #e5eaf1;
+  --green: #2f7a4f;
+  --green-soft: #e6f1ea;
+  --amber: #8f5e14;
+  --amber-soft: #fbf1de;
+  --amber-line: #ecd3a0;
+  --red: #9b2c2c;
+  --red-soft: #f8e8e6;
+  --focus: #d9452b;
+  --scrim: rgb(22 24 29 / 0.42);
+  --shadow-pop: 0 1px 2px rgb(22 24 29 / 0.06), 0 8px 24px -4px rgb(22 24 29 / 0.14);
+  --shadow-card: 0 1px 2px rgb(22 24 29 / 0.04);
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -35,28 +38,31 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0f0e0d;
-    --sidebar: #141312;
-    --surface: #181716;
-    --surface-2: #201e1d;
-    --surface-3: #2a2826;
-    --line: #292624;
-    --line-strong: #3a3633;
-    --ink: #f5f5f4;
-    --ink-2: #c4bfbb;
-    --ink-3: #958e89;
-    --accent: #5cbcb5;
-    --accent-hover: #74cbc4;
-    --accent-ink: #062120;
-    --accent-soft: #15302e;
-    --green: #5fd08f;
-    --green-soft: #13291c;
-    --amber: #f0b45a;
-    --amber-soft: #2a2113;
-    --amber-line: #5a4318;
-    --red: #f59b91;
-    --red-soft: #31191a;
-    --focus: #74cbc4;
+    --bg: #121317;
+    --sidebar: #16171c;
+    --surface: #1b1d23;
+    --surface-2: #22252c;
+    --surface-3: #2b2e36;
+    --line: #2c2f37;
+    --line-strong: #3b3f49;
+    --ink: #f2eee7;
+    --ink-2: #c9c4bb;
+    --ink-3: #9a968f;
+    --accent: #e8603f;
+    --accent-hover: #f07656;
+    --accent-ink: #121317;
+    --accent-fg: #ef7a5c;
+    --accent-soft: #3a1f19;
+    --navy: #8fa9cf;
+    --navy-soft: #1c2533;
+    --green: #74c294;
+    --green-soft: #15291e;
+    --amber: #e2ae5c;
+    --amber-soft: #2b2215;
+    --amber-line: #5a4520;
+    --red: #e58a80;
+    --red-soft: #321b1b;
+    --focus: #e8603f;
     --scrim: rgb(0 0 0 / 0.55);
     --shadow-pop: 0 0 0 1px rgb(255 255 255 / 0.04), 0 12px 32px -4px rgb(0 0 0 / 0.6);
     --shadow-card: none;
@@ -64,28 +70,31 @@
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0f0e0d;
-  --sidebar: #141312;
-  --surface: #181716;
-  --surface-2: #201e1d;
-  --surface-3: #2a2826;
-  --line: #292624;
-  --line-strong: #3a3633;
-  --ink: #f5f5f4;
-  --ink-2: #c4bfbb;
-  --ink-3: #958e89;
-  --accent: #5cbcb5;
-  --accent-hover: #74cbc4;
-  --accent-ink: #062120;
-  --accent-soft: #15302e;
-  --green: #5fd08f;
-  --green-soft: #13291c;
-  --amber: #f0b45a;
-  --amber-soft: #2a2113;
-  --amber-line: #5a4318;
-  --red: #f59b91;
-  --red-soft: #31191a;
-  --focus: #74cbc4;
+  --bg: #121317;
+  --sidebar: #16171c;
+  --surface: #1b1d23;
+  --surface-2: #22252c;
+  --surface-3: #2b2e36;
+  --line: #2c2f37;
+  --line-strong: #3b3f49;
+  --ink: #f2eee7;
+  --ink-2: #c9c4bb;
+  --ink-3: #9a968f;
+  --accent: #e8603f;
+  --accent-hover: #f07656;
+  --accent-ink: #121317;
+  --accent-fg: #ef7a5c;
+  --accent-soft: #3a1f19;
+  --navy: #8fa9cf;
+  --navy-soft: #1c2533;
+  --green: #74c294;
+  --green-soft: #15291e;
+  --amber: #e2ae5c;
+  --amber-soft: #2b2215;
+  --amber-line: #5a4520;
+  --red: #e58a80;
+  --red-soft: #321b1b;
+  --focus: #e8603f;
   --scrim: rgb(0 0 0 / 0.55);
   --shadow-pop: 0 0 0 1px rgb(255 255 255 / 0.04), 0 12px 32px -4px rgb(0 0 0 / 0.6);
   --shadow-card: none;
@@ -107,6 +116,9 @@
   --color-accent-hover: var(--accent-hover);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
+  --color-accent-fg: var(--accent-fg);
+  --color-navy: var(--navy);
+  --color-navy-soft: var(--navy-soft);
   --color-green: var(--green);
   --color-green-soft: var(--green-soft);
   --color-amber: var(--amber);
@@ -115,7 +127,8 @@
   --color-red: var(--red);
   --color-red-soft: var(--red-soft);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --font-display: var(--font-serif), "Iowan Old Style", Georgia, serif;
+  --font-mono: var(--font-jbmono), ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
   --shadow-pop: var(--shadow-pop);
   --shadow-card: var(--shadow-card);
 }
@@ -212,7 +225,7 @@ button:not(:disabled) {
   line-height: 1;
   vertical-align: 0.15em;
   font-variant-numeric: tabular-nums;
-  color: var(--accent);
+  color: var(--accent-fg);
   background: var(--accent-soft);
   transition:
     background-color 150ms var(--ease-out),
@@ -493,38 +506,208 @@ button:not(:disabled) {
     transform: none;
   }
 }
-@supports (animation-timeline: view()) {
-  .reveal-in {
-    animation: rise linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 40%;
+
+/* ---------- Landing page ---------- */
+.lp {
+  --ease-lp: cubic-bezier(0.22, 1, 0.36, 1);
+  font-size: 16px;
+}
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  font-feature-settings: "lnum";
+}
+.lp-balance {
+  text-wrap: balance;
+}
+.lp-pretty {
+  text-wrap: pretty;
+}
+.lp-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+/* Fine grid behind the hero; faded at the edges so it never competes with type. */
+.lp-grid {
+  background-image: linear-gradient(to right, var(--line) 1px, transparent 1px), linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 70% 60% at 60% 30%, #000 20%, transparent 75%);
+  opacity: 0.55;
+}
+/* Buttons: hover lifts by 1px, press scales to 0.97. Transform and shadow only. */
+.lp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    transform 160ms var(--ease-lp),
+    box-shadow 160ms var(--ease-lp),
+    background-color 160ms var(--ease-lp);
+}
+.lp-btn:active {
+  transform: scale(0.97);
+}
+.lp-btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.14) inset, 0 1px 2px rgb(155 44 28 / 0.3);
+}
+.lp-btn-quiet {
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--line-strong) inset;
+}
+@media (hover: hover) {
+  .lp-btn-primary:hover {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.12) inset, 0 6px 16px -6px rgb(194 58 34 / 0.55);
+  }
+  .lp-btn-quiet:hover {
+    background: var(--surface);
+    transform: translateY(-1px);
+  }
+  .lp-btn:hover:active {
+    transform: scale(0.97);
   }
 }
-/* Connectors between pipeline steps */
-.flow-step + .flow-step::before {
-  content: "";
+.lp :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.lp-link {
+  text-decoration-line: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 160ms var(--ease-lp);
+}
+.lp-link:hover {
+  text-decoration-color: currentColor;
+}
+.lp-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 1px;
+  vertical-align: -0.15em;
+  background: var(--ink);
+  animation: lp-blink 1s steps(1) infinite;
+}
+@keyframes lp-blink {
+  50% {
+    opacity: 0;
+  }
+}
+/* Document-type marquee: CSS so it stays smooth while React works. */
+.lp-marquee {
+  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+}
+.lp-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: lp-marquee 48s linear infinite;
+}
+.lp-marquee:hover .lp-marquee-track {
+  animation-play-state: paused;
+}
+@keyframes lp-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+/* Pipeline: dots travel the connector; each stage lights as the dot passes it. */
+.lp-runner {
   position: absolute;
-  left: 50%;
-  top: -12px;
-  height: 12px;
-  border-left: 1px solid var(--line-strong);
+  inset: 0;
+  animation: lp-run 6s linear infinite;
 }
-@media (min-width: 1024px) {
-  .flow-step + .flow-step::before {
-    left: -1px;
-    top: 50%;
-    width: 18px;
-    height: 0;
-    margin-left: -8px;
-    border-left: 0;
-    border-top: 1px solid var(--line-strong);
+.lp-runner > span {
+  position: absolute;
+  right: -4px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 999px;
+  background: var(--navy);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--navy) 18%, transparent);
+}
+@keyframes lp-run {
+  from {
+    transform: translateX(-100%);
   }
-  .flow-step + .flow-step::after {
-    content: "";
-    position: absolute;
-    left: 4px;
-    top: calc(50% - 3px);
-    border: 3.5px solid transparent;
-    border-left: 5px solid var(--line-strong);
+  to {
+    transform: translateX(0);
   }
+}
+.lp-runner-v {
+  animation-name: lp-run-v;
+}
+.lp-runner-v > span {
+  right: auto;
+  left: 50%;
+  top: auto;
+  bottom: -4px;
+  margin: 0 0 0 -4px;
+}
+@keyframes lp-run-v {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+.lp-lit {
+  animation: lp-lit 6s linear infinite;
+  opacity: 0;
+}
+@keyframes lp-lit {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  4%,
+  16% {
+    opacity: 1;
+  }
+  26% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-marquee-track,
+  .lp-runner,
+  .lp-lit,
+  .lp-caret {
+    animation: none !important;
+  }
+  .lp-runner {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-marquee-track {
+    flex-wrap: wrap;
+    width: auto;
+    row-gap: 8px;
+  }
+  .lp-marquee-track > [aria-hidden="true"] {
+    display: none;
+  }
+}
+/* The composer draws its own focus state on the surrounding box. */
+textarea#q:focus-visible {
+  outline: none;
 }

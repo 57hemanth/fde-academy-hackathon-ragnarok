@@ -3,15 +3,15 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronsUpDown, LogOut, FileText, Menu, MessageSquare, Monitor, Moon, SquarePen, Sun, Workflow, X } from "lucide-react";
+import { Check, ChevronDown, FileText, LogOut, Menu, MessageSquare, Monitor, Moon, SquarePen, Sun, Workflow, X } from "lucide-react";
 import type { Role } from "@/lib/api";
 import { PERSONAS, ROLE_LABEL, customPersona, displayName, initials, type Persona } from "@/lib/personas";
 import { PERSONA_KEY, useWorkspace, type ThemePref } from "./Workspace";
-import { Mark } from "@/components/brand/Logo";
+import { Logo } from "@/components/brand/Logo";
 
 const DESK = "/app/";
 const NAV = [
-  { href: DESK, label: "Assistant", Icon: MessageSquare },
+  { href: DESK, label: "Claims desk", Icon: MessageSquare },
   { href: "/app/documents/", label: "Documents", Icon: FileText },
   { href: "/app/how-it-works/", label: "How it works", Icon: Workflow },
 ];
@@ -21,9 +21,7 @@ export function Avatar({ p, size = 28 }: { p: Persona; size?: number }) {
   const staff = p.role !== "customer";
   return (
     <span
-      className={`grid shrink-0 place-items-center rounded-full text-[12px] font-semibold ${
-        staff ? "bg-accent-soft text-accent" : "bg-surface-3 text-ink-2"
-      }`}
+      className={`grid shrink-0 place-items-center rounded-full text-[12px] font-semibold ${staff ? "bg-ink text-bg" : "bg-surface-3 text-ink-2"}`}
       style={{ width: size, height: size }}
       aria-hidden="true"
     >
@@ -32,6 +30,7 @@ export function Avatar({ p, size = 28 }: { p: Persona; size?: number }) {
   );
 }
 
+/** "Signed in as Priya, Claims Executive ▾": switch between the four demo users, sign out, theme. */
 function AccountMenu() {
   const { persona, newConversation, theme, setTheme } = useWorkspace();
   const router = useRouter();
@@ -75,13 +74,30 @@ function AccountMenu() {
 
   return (
     <div ref={ref} className="relative">
+      <button
+        ref={btnRef}
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        className="press flex h-10 items-center gap-2 rounded-lg pl-1.5 pr-2 text-left hover:bg-surface-3"
+      >
+        <Avatar p={persona} size={26} />
+        <span className="hidden text-[13px] text-ink-3 sm:inline">Signed in as</span>
+        <span className="text-[13px] font-medium text-ink">
+          {displayName(persona)}
+          <span className="hidden font-normal text-ink-2 sm:inline">, {persona.roleLabel}</span>
+        </span>
+        <ChevronDown className={`size-4 text-ink-3 transition-transform duration-150 ${open ? "rotate-180" : ""}`} aria-hidden="true" />
+      </button>
+
       {open && (
         <div
           role="menu"
           aria-label="Switch user"
-          className="pop absolute bottom-[calc(100%+6px)] left-0 right-0 z-50 origin-bottom-left rounded-lg border border-line bg-surface p-1 shadow-pop"
+          className="pop absolute right-0 top-[calc(100%+6px)] z-50 w-[300px] origin-top-right rounded-xl border border-line bg-surface p-1 shadow-pop"
         >
-          <p className="px-2 pb-1 pt-1.5 text-[12px] font-medium text-ink-3">Signed in as</p>
+          <p className="px-2.5 pb-1 pt-2 text-[12px] font-medium text-ink-3">Try the desk as</p>
           {PERSONAS.map((p) => {
             const on = persona.key === p.key;
             return (
@@ -91,16 +107,14 @@ function AccountMenu() {
                 aria-checked={on}
                 type="button"
                 onClick={() => choose(p)}
-                className="press flex min-h-11 w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left hover:bg-surface-2"
+                className="press flex min-h-12 w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left hover:bg-surface-2"
               >
-                <Avatar p={p} size={26} />
+                <Avatar p={p} size={28} />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] font-medium leading-tight text-ink">{p.name}</span>
-                  <span className="block truncate text-[12px] leading-tight text-ink-3">
-                    {p.roleLabel} · <span className="font-mono text-[11px]">{p.id}</span>
-                  </span>
+                  <span className="block text-[14px] font-medium leading-tight text-ink">{p.name}</span>
+                  <span className="block truncate text-[12px] leading-tight text-ink-3">{p.roleLabel}</span>
                 </span>
-                {on && <Check className="size-4 shrink-0 text-accent" aria-hidden="true" />}
+                {on && <Check className="size-4 shrink-0 text-accent-fg" aria-hidden="true" />}
               </button>
             );
           })}
@@ -109,16 +123,13 @@ function AccountMenu() {
               type="button"
               role="menuitem"
               onClick={() => setCustom(true)}
-              className="press flex min-h-10 w-full items-center gap-2.5 rounded-md px-2 text-left text-[13px] text-ink-2 hover:bg-surface-2"
+              className="press flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] text-ink-2 hover:bg-surface-2"
             >
-              <span className="grid size-[26px] place-items-center rounded-full border border-dashed border-line-strong text-[12px]" aria-hidden="true">
-                ID
-              </span>
-              {persona.key === "custom" ? `Custom ID · ${persona.id}` : "Custom ID…"}
+              {persona.key === "custom" ? `Another user · ${persona.id}` : "Another user ID…"}
             </button>
           ) : (
             <form
-              className="space-y-2 rounded-md bg-surface-2 p-2"
+              className="space-y-2 rounded-lg bg-surface-2 p-2"
               onSubmit={(e) => {
                 e.preventDefault();
                 if (cid.trim()) choose(customPersona(cid.trim().toUpperCase(), crole));
@@ -149,22 +160,7 @@ function AccountMenu() {
             </form>
           )}
           <div className="my-1 h-px bg-line" />
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => {
-              try {
-                localStorage.removeItem(PERSONA_KEY);
-              } catch {}
-              setOpen(false);
-              router.push("/login/");
-            }}
-            className="press flex min-h-10 w-full items-center gap-2.5 rounded-md px-2 text-left text-[13px] text-ink-2 hover:bg-surface-2 hover:text-ink"
-          >
-            <LogOut className="size-4 text-ink-3" aria-hidden="true" /> Sign out
-          </button>
-          <div className="my-1 h-px bg-line" />
-          <div className="flex items-center justify-between gap-2 px-2 py-1">
+          <div className="flex items-center justify-between gap-2 px-2.5 py-1">
             <span className="text-[12px] font-medium text-ink-3">Theme</span>
             <div className="flex rounded-md border border-line p-0.5" role="radiogroup" aria-label="Theme">
               {(
@@ -188,61 +184,44 @@ function AccountMenu() {
               ))}
             </div>
           </div>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              try {
+                localStorage.removeItem(PERSONA_KEY);
+              } catch {}
+              setOpen(false);
+              router.push("/login/");
+            }}
+            className="press flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] text-ink-2 hover:bg-surface-2 hover:text-ink"
+          >
+            <LogOut className="size-4 text-ink-3" aria-hidden="true" /> Sign out
+          </button>
         </div>
       )}
-      <button
-        ref={btnRef}
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-        className="press flex min-h-12 w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left hover:bg-surface-3"
-      >
-        <Avatar p={persona} />
-        <span className="min-w-0 flex-1">
-          <span className="flex items-baseline gap-1.5 leading-tight">
-            <span className="truncate text-[13px] font-medium">{displayName(persona)}</span>
-            {persona.name && <span className="shrink-0 font-mono text-[11px] text-ink-3">{persona.id}</span>}
-          </span>
-          <span className="block truncate text-[12px] leading-tight text-ink-3">{persona.roleLabel}</span>
-        </span>
-        <ChevronsUpDown className="size-4 shrink-0 text-ink-3" aria-hidden="true" />
-      </button>
     </div>
   );
 }
 
-function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
+function NavList({ onNavigate }: { onNavigate?: () => void }) {
   const path = usePathname() || "/";
   const router = useRouter();
-  const { conversations, active, newConversation, selectConversation } = useWorkspace();
-  const listed = conversations.filter((c) => c.entries.length > 0);
-
+  const { newConversation } = useWorkspace();
   return (
-    <div className="flex h-full flex-col">
-      <Link href="/" className="press mx-2 mt-1 flex h-13 items-center gap-2.5 rounded-lg px-2 hover:bg-surface-3" aria-label="Compass home">
-        <Mark className="size-7 shrink-0" />
-        <span className="min-w-0 leading-tight">
-          <span className="block text-[14px] font-semibold tracking-[-0.02em]">Compass</span>
-          <span className="block truncate text-[12px] text-ink-3">LaneSure · Claims desk</span>
-        </span>
-      </Link>
-
-      <div className="px-3 pb-2">
-        <button
-          type="button"
-          onClick={() => {
-            newConversation();
-            if (norm(path) !== DESK) router.push(DESK);
-            onNavigate?.();
-          }}
-          className="press btn h-9 w-full justify-start gap-2 px-2.5 text-ink-2 shadow-card"
-        >
-          <SquarePen className="size-4" aria-hidden="true" /> New conversation
-        </button>
-      </div>
-
-      <nav aria-label="Main" className="px-3">
+    <div className="flex flex-col gap-3 p-3">
+      <button
+        type="button"
+        onClick={() => {
+          newConversation();
+          if (norm(path) !== DESK) router.push(DESK);
+          onNavigate?.();
+        }}
+        className="press btn h-10 w-full justify-start gap-2 px-3 text-[14px] shadow-card"
+      >
+        <SquarePen className="size-4" aria-hidden="true" /> New question
+      </button>
+      <nav aria-label="Main">
         <ul className="space-y-px">
           {NAV.map((n) => {
             const on = norm(path) === n.href;
@@ -252,11 +231,11 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
                   href={n.href}
                   onClick={onNavigate}
                   aria-current={on ? "page" : undefined}
-                  className={`press flex h-9 items-center gap-2.5 rounded-md px-2.5 text-[13px] font-medium ${
-                    on ? "bg-surface-3 text-ink" : "text-ink-2 hover:bg-surface-3 hover:text-ink"
+                  className={`press flex h-10 items-center gap-2.5 rounded-lg px-3 text-[14px] ${
+                    on ? "bg-surface-3 font-medium text-ink" : "text-ink-2 hover:bg-surface-3 hover:text-ink"
                   }`}
                 >
-                  <n.Icon className={`size-4 ${on ? "text-accent" : "text-ink-3"}`} aria-hidden="true" />
+                  <n.Icon className={`size-4 ${on ? "text-accent-fg" : "text-ink-3"}`} aria-hidden="true" />
                   {n.label}
                 </Link>
               </li>
@@ -264,42 +243,6 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
           })}
         </ul>
       </nav>
-
-      <div className="mt-5 min-h-0 flex-1 overflow-y-auto px-3 scroll-thin">
-        <p className="px-2.5 pb-1 text-[12px] font-medium text-ink-3">Conversations</p>
-        {listed.length === 0 ? (
-          <p className="px-2.5 py-1 text-[12px] text-ink-3">Questions you ask this session appear here.</p>
-        ) : (
-          <ul className="space-y-px">
-            {listed.map((c) => {
-              const on = active?.id === c.id && norm(path) === DESK;
-              return (
-                <li key={c.id}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      selectConversation(c.id);
-                      if (norm(path) !== DESK) router.push(DESK);
-                      onNavigate?.();
-                    }}
-                    aria-current={on ? "true" : undefined}
-                    className={`press flex min-h-9 w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[13px] ${
-                      on ? "bg-surface-3 text-ink" : "text-ink-2 hover:bg-surface-3 hover:text-ink"
-                    }`}
-                  >
-                    <span className="min-w-0 flex-1 truncate">{c.entries[0].question}</span>
-                    <span className="shrink-0 text-[11px] text-ink-3">{c.persona.name || c.persona.id}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
-
-      <div className="border-t border-line p-2">
-        <AccountMenu />
-      </div>
     </div>
   );
 }
@@ -320,34 +263,41 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }, [path]);
 
   return (
-    <div className="flex h-dvh overflow-hidden">
-      <aside aria-label="Sidebar" className="hidden w-[240px] shrink-0 border-r border-line bg-sidebar md:block">
-        <SidebarBody />
-      </aside>
+    <div className="flex h-dvh flex-col overflow-hidden">
+      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-bg px-2 sm:px-4">
+        <button type="button" className="icon-btn size-10 xl:hidden" aria-label="Open navigation" onClick={() => setSheet(true)}>
+          <Menu className="size-5" aria-hidden="true" />
+        </button>
+        <Link href="/" className="flex items-center rounded-md px-1" aria-label="Compass home">
+          <Logo markClass="size-6" textClass="text-[21px]" />
+        </Link>
+        <span className="hidden h-5 w-px bg-line-strong sm:block" aria-hidden="true" />
+        <span className="hidden text-[14px] text-ink-2 sm:block">Claims desk</span>
+        <div className="ml-auto">
+          <AccountMenu />
+        </div>
+      </header>
 
       {sheet && (
-        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
+        <div className="fixed inset-0 z-50 xl:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
           <button type="button" aria-label="Close navigation" className="fade absolute inset-0 bg-[var(--scrim)]" onClick={() => setSheet(false)} />
           <div className="sheet-left absolute inset-y-0 left-0 w-[280px] max-w-[85vw] border-r border-line bg-sidebar shadow-pop">
-            <button type="button" className="icon-btn absolute right-2 top-3 z-10" aria-label="Close navigation" onClick={() => setSheet(false)}>
-              <X className="size-4" aria-hidden="true" />
-            </button>
-            <SidebarBody onNavigate={() => setSheet(false)} />
+            <div className="flex h-14 items-center justify-between px-4">
+              <Logo markClass="size-6" textClass="text-[21px]" />
+              <button type="button" className="icon-btn" aria-label="Close navigation" onClick={() => setSheet(false)}>
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            </div>
+            <NavList onNavigate={() => setSheet(false)} />
           </div>
         </div>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex h-12 shrink-0 items-center gap-2 border-b border-line bg-surface px-2 md:hidden">
-          <button type="button" className="icon-btn size-10" aria-label="Open navigation" onClick={() => setSheet(true)}>
-            <Menu className="size-5" aria-hidden="true" />
-          </button>
-          <Link href="/" className="flex items-center gap-2" aria-label="Compass home">
-            <Mark className="size-6" />
-            <span className="text-[14px] font-semibold tracking-[-0.02em]">Compass</span>
-          </Link>
-        </div>
-        <div id="main" className="flex min-h-0 flex-1 flex-col">
+      <div className="flex min-h-0 flex-1">
+        <aside aria-label="Sidebar" className="hidden w-[220px] shrink-0 border-r border-line xl:block">
+          <NavList />
+        </aside>
+        <div id="main" className="flex min-w-0 flex-1 flex-col">
           {children}
         </div>
       </div>

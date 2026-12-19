@@ -7,7 +7,7 @@ import { fmtDate } from "@/lib/format";
 
 export const STATUS_META: Record<string, { label: string; cls: string; dot: string; hint: string }> = {
   in_force: { label: "In force", cls: "bg-green-soft text-green", dot: "bg-green", hint: "Used for answers" },
-  reference: { label: "Reference", cls: "bg-accent-soft text-accent", dot: "bg-accent", hint: "Used as supporting data" },
+  reference: { label: "Reference", cls: "bg-accent-soft text-accent-fg", dot: "bg-accent", hint: "Used as supporting data" },
   superseded: { label: "Superseded", cls: "bg-amber-soft text-amber", dot: "bg-amber", hint: "Replaced by a newer version" },
   withdrawn: { label: "Withdrawn", cls: "bg-amber-soft text-amber", dot: "bg-amber", hint: "Withdrawn by a later notice" },
   lapsed: { label: "Lapsed", cls: "bg-amber-soft text-amber", dot: "bg-amber", hint: "No longer effective" },

@@ -6,7 +6,7 @@ The console is a claims desk tool, so it borrows from operational products (Line
 
 2. **Every claim points to its clause.** Inline numbered citations `[1]` are added after the clause or schedule the answer names. They match the numbered list in the Sources tab. Clicking a number opens that clause in the inspector, or expands the footnote for customers. Each card also shows the governing status (`In force · Effective 1 Oct 2026`) and, for staff, `Figures verified 100%` from `grounding`.
 
-3. **One accent, colour for meaning only.** Warm-neutral stone greys carry the UI, with one deep-teal accent for primary actions, the current location and citations. Green, amber and red appear only as status (in force, flagged or superseded, unreadable). There are no gradients, glows or decorative icons. Light theme comes first. The dark theme uses lifted surfaces (`#181716` on `#0f0e0d`) and lighter tints instead of inverted colours.
+3. **One accent, colour for meaning only.** Warm-neutral stone greys carry the UI, with one vermilion "Needle" accent (`#D9452B`) for primary actions, the current location and the needle in the mark. Chart navy (`#233B5E`) is used only in diagrams. Green, amber and red appear only as status (in force, flagged or superseded, unreadable). There are no gradients, glows or decorative icons. Light theme comes first. The dark theme uses lifted surfaces (`#1B1D23` on `#121317`, accent `#E8603F`) and lighter tints instead of inverted colours.
 
 4. **A tight type scale with tabular numbers.** Inter via `next/font`, at 12/13/14/16/20/28 only. Money and counts use `tabular-nums` and are right-aligned in tables, so digits line up. Clause references in tables are muted monospace, so they read as metadata, not content.
 
@@ -30,7 +30,7 @@ The console is a claims desk tool, so it borrows from operational products (Line
 
 ## Brand
 
-**Name and mark.** Compass. The mark is a compass needle pointing at a section sign (§): the answer is steered to the clause that decides it. It sits on a deep-teal rounded square (radius 8 on a 32 grid). The solid north half of the needle points at the §, and the south half is the same white at 50%. The § is drawn as a stroke path, so it renders the same without a font. The geometry lives in `components/brand/Logo.tsx` (`Mark`, `Logo`) and is repeated in `app/icon.svg` (favicon). `public/apple-icon.png` (180px) and `public/og.png` (1200×630) are rendered from the same paths. The wordmark is "Compass" in Inter Semibold, tracking −0.02em, always in `--ink`.
+**Name and mark.** Compass. The mark is a compass needle pointing at a section sign (§): the answer is steered to the clause that decides it. It has no tile: it sits directly on paper or ink. The north half of the needle is vermilion and points at a small §, and the south half is ink. The § is drawn as a stroke path, so it renders the same without a font. The geometry lives in `components/brand/Logo.tsx` (`Mark`, `Logo`) and is repeated in `app/icon.svg` (favicon). `public/apple-icon.png` (180px) and `public/og.png` (1200×630) are rendered from the same paths. The wordmark is "Compass" in Instrument Serif, always in `--ink`.
 
 **Tagline.** "Claims answers from the clause that decides it." The title template is "Compass — Claims answers from the clause that decides it", and inner pages use "%s · Compass".
 
@@ -38,14 +38,15 @@ The console is a claims desk tool, so it borrows from operational products (Line
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--bg` | `#fafaf9` | `#0f0e0d` | Page |
-| `--surface` | `#ffffff` | `#181716` | Cards, panels |
-| `--surface-2` / `-3` | `#f5f5f4` / `#eeedeb` | `#201e1d` / `#2a2826` | Hover, wells, selected rows |
-| `--line` / `--line-strong` | `#e7e5e4` / `#d6d3d1` | `#292624` / `#3a3633` | Hairlines, input borders |
-| `--ink` / `-2` / `-3` | `#1c1917` / `#57534e` / `#736b66` | `#f5f5f4` / `#c4bfbb` / `#958e89` | Text, secondary text, metadata |
-| `--accent` | `#0d6b69` | `#5cbcb5` | The only brand colour: primary actions, current location, citations, the mark |
-| `--accent-soft` | `#e8f3f2` | `#15302e` | Citation chips, selected states |
-| `--green` / `--amber` / `--red` | `#15803d` / `#a14f05` / `#b42318` | lighter tints | Status only (in force, flagged, unreadable) |
+| `--bg` | `#f5f1ea` (paper) | `#121317` | Page |
+| `--surface` | `#fffdf9` | `#1b1d23` | Cards, panels |
+| `--surface-2` / `-3` | `#f3eee6` / `#ece6dc` | `#22252c` / `#2b2e36` | Hover, wells, selected rows |
+| `--line` / `--line-strong` | `#e2dacc` / `#d1c6b4` | `#2c2f37` / `#3b3f49` | Hairlines, input borders |
+| `--ink` / `-2` / `-3` | `#16181d` / `#4a4e57` / `#686c76` | `#f2eee7` / `#c9c4bb` / `#9a968f` | Text, secondary text, metadata |
+| `--accent` | `#d9452b` | `#e8603f` | The only brand colour: primary actions, current location, the needle in the mark. Text uses `--accent-fg` (`#b3361f` / `#ef7a5c`) for contrast |
+| `--navy` | `#233b5e` | `#8fa9cf` | Diagrams and status info only |
+| `--accent-soft` | `#fbe9e4` | `#3a1f19` | Citation chips, selected states |
+| `--green` / `--amber` / `--red` | `#2f7a4f` / `#b7791f` (text `#8f5e14`) / `#9b2c2c` | lighter tints | Status only (in force, flagged, unreadable) |
 
 **Type.** Inter (via `next/font`). The product UI uses 12/13/14/16/20/28. The landing page adds display sizes 34 (section titles), 38–58 (hero, tracking −0.035em) and 26–30 (proof figures). Money and counts always use `tabular-nums`.
 
