@@ -1,262 +1,310 @@
 "use client";
 
 import { useState } from "react";
-import {
-  AlertTriangle,
-  Check,
-  ChevronDown,
-  Copy,
-  FileText,
-  GitBranch,
-  ShieldOff,
-  Square,
-  Volume2,
-} from "lucide-react";
+import { AlertTriangle, ArrowUpRight, Check, ChevronDown, Copy, GitBranch, Lock, Square, Volume2 } from "lucide-react";
 import type { AskResponse, Evidence } from "@/lib/api";
-import { findEvidence, fmtValue, friendlySource, md, plain } from "@/lib/format";
+import { findEvidence, fmtDate, fmtValue, friendlySource, md, plain, reflow, splitAnswer, withCitations } from "@/lib/format";
 import Worksheet from "./Worksheet";
 
+export const STALE = /supersed|expired|draft|withdrawn|lapsed|proposed|future|other_insurer/i;
+
+export function StatusChip({ status, effective }: { status?: string; effective?: string }) {
+  if (!status) return null;
+  const stale = STALE.test(status);
+  const label = status === "in_force" ? "In force" : status.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+  const eff = fmtDate(effective);
+  return (
+    <span className={`chip ${stale ? "border-amber-line bg-amber-soft text-amber" : "border-transparent bg-green-soft text-green"}`}>
+      <span className="chip-dot" aria-hidden="true" />
+      {label}
+      {eff && <span className="font-normal opacity-80">· Effective {eff}</span>}
+    </span>
+  );
+}
+
+function Section({ title, count, children, defaultOpen = true }: { title: string; count?: number; children: React.ReactNode; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <section className="border-t border-line">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        className="press flex h-11 w-full items-center gap-2 px-5 text-left text-[13px] font-medium text-ink hover:bg-surface-2"
+      >
+        {title}
+        {count != null && <span className="tabular text-[12px] font-normal text-ink-3">{count}</span>}
+        <ChevronDown className="chev ml-auto size-4 text-ink-3" aria-hidden="true" />
+      </button>
+      <div className="reveal" data-open={open}>
+        <div>
+          <div className="px-5 pb-4">{children}</div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export interface AnswerProps {
-  n: number;
+  question: string;
+  asker: string;
+  askedAt: number;
+  fromVoice: boolean;
   data: AskResponse;
   staff: boolean;
   selected: boolean;
   speaking: boolean;
   canSpeak: boolean;
+  activeCite: number | null;
   onSelect: () => void;
-  onWhy: () => void;
+  onTrace: () => void;
   onSpeak: () => void;
   onStopSpeak: () => void;
-  onCite: (src: string) => void;
-  suggestions: string[];
-  onAsk: (q: string) => void;
+  onCite: (i: number) => void;
+  helpItems: { title: string; q: string }[];
+  onFill: (q: string) => void;
 }
 
-const STALE = /supersed|expired|draft|withdrawn|lapsed|proposed|future|other_insurer/i;
+const time = (t: number) => new Date(t).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
 
-export function EvidenceBlock({ ev, src, staff, highlight }: { ev?: Evidence; src: string; staff: boolean; highlight?: boolean }) {
-  const label = staff ? ev?.cite || src : friendlySource(ev?.cite || src);
-  return (
-    <div
-      data-cite={src}
-      className={`rounded-lg border p-3 text-sm transition-colors duration-200 ${
-        highlight ? "border-brand bg-brand-soft" : "border-line bg-surface-2"
-      }`}
-    >
-      <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
-        <strong className={`text-[13px] ${staff ? "font-mono font-medium" : "font-semibold"}`}>{label}</strong>
-        {ev?.status && (
-          <span
-            className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
-              STALE.test(ev.status) ? "bg-amber-soft text-amber" : "bg-green-soft text-green"
-            }`}
-          >
-            {ev.status.replace(/_/g, " ")}
-          </span>
-        )}
-        {ev?.effective && <span className="text-[11px] text-ink-3">Effective {ev.effective}</span>}
-      </div>
-      <p className="whitespace-pre-line leading-relaxed text-ink-2">
-        {ev?.text || (staff ? "No excerpt was returned for this source." : "This is the part of your policy the answer relies on.")}
-      </p>
-    </div>
-  );
-}
-
-function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <h3 className="mb-2 mt-5 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">{children}</h3>;
+function primaryEvidence(data: AskResponse): Evidence | undefined {
+  const ev = data.evidence || [];
+  return ev.find((e) => e.status && STALE.test(e.status)) || ev.find((e) => /wording/i.test(e.cite) && e.status) || ev.find((e) => e.status);
 }
 
 export default function AnswerCard(p: AnswerProps) {
   const { data, staff } = p;
-  const [open, setOpen] = useState<Record<number, boolean>>({});
   const [copied, setCopied] = useState(false);
   const [done, setDone] = useState<Record<number, boolean>>({});
-  const value = data.refused ? null : fmtValue(data.value, data.answer);
+  const [openNote, setOpenNote] = useState<number | null>(null);
   const sources = data.sources || [];
+
+  const header = (
+    <header className="flex items-baseline gap-2 px-5 pt-4 text-[12px] text-ink-3">
+      <span className="min-w-0 flex-1">
+        <span className="font-medium text-ink-2">{p.asker}</span> asked{p.fromVoice ? " by voice" : ""}
+        <span className="mx-1.5" aria-hidden="true">·</span>
+        {time(p.askedAt)}
+        <span className="mt-1 block text-[13px] leading-snug text-ink">{p.question}</span>
+      </span>
+      {p.speaking && (
+        <span className="inline-flex shrink-0 items-center gap-1.5 text-accent" aria-live="polite">
+          <span className="flex h-3 items-end gap-[2px]" aria-hidden="true">
+            {[0, 1, 2].map((i) => (
+              <span key={i} className="speaking-bar h-full w-[2px] rounded-sm bg-accent" style={{ animationDelay: `${i * 0.15}s` }} />
+            ))}
+          </span>
+          Reading aloud
+        </span>
+      )}
+    </header>
+  );
+
+  const actions = (
+    <div className="flex items-center gap-1 border-t border-line px-3 py-1.5">
+      {p.canSpeak &&
+        (p.speaking ? (
+          <button type="button" onClick={p.onStopSpeak} className="press btn btn-ghost h-8 px-2">
+            <Square className="size-3.5" aria-hidden="true" /> Stop
+          </button>
+        ) : (
+          <button type="button" onClick={p.onSpeak} className="press btn btn-ghost h-8 px-2">
+            <Volume2 className="size-3.5" aria-hidden="true" /> Read aloud
+          </button>
+        ))}
+      <button
+        type="button"
+        className="press btn btn-ghost h-8 px-2"
+        onClick={() =>
+          navigator.clipboard?.writeText(plain(data.answer)).then(() => {
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
+          })
+        }
+      >
+        {copied ? <Check className="size-3.5 text-green" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
+        {copied ? "Copied" : "Copy"}
+      </button>
+      {staff && data.trace_id && (
+        <button type="button" className="press btn btn-ghost ml-auto h-8 px-2" onClick={p.onTrace}>
+          <GitBranch className="size-3.5" aria-hidden="true" /> Trace
+          <span className="font-mono text-[11px] text-ink-3">{String(data.trace_id).slice(0, 8)}</span>
+        </button>
+      )}
+    </div>
+  );
+
+  /* ---------- Declined: calm, neutral ---------- */
+  if (data.refused) {
+    return (
+      <article aria-label="Declined answer" className="enter overflow-hidden rounded-lg border border-line bg-surface shadow-card">
+        {header}
+        <div className="flex gap-3 px-5 pb-4 pt-4">
+          <span className="grid size-8 shrink-0 place-items-center rounded-md bg-surface-2 text-ink-2" aria-hidden="true">
+            <Lock className="size-4" />
+          </span>
+          <div className="min-w-0">
+            <h3 className="text-[16px] font-semibold tracking-[-0.01em]">{staff ? "Not available for your role" : "I can't share that"}</h3>
+            <p className="mt-1 text-[14px] leading-relaxed text-ink-2">{plain(data.answer) || "This information is restricted."}</p>
+          </div>
+        </div>
+        {p.helpItems.length > 0 && (
+          <div className="border-t border-line px-5 py-3">
+            <p className="mb-1 text-[12px] font-medium text-ink-3">What I can help with</p>
+            <ul>
+              {p.helpItems.slice(0, 3).map((h) => (
+                <li key={h.q}>
+                  <button
+                    type="button"
+                    onClick={() => p.onFill(h.q)}
+                    className="press group -mx-2 flex min-h-10 w-[calc(100%+16px)] items-center gap-2 rounded-md px-2 text-left text-[13px] text-ink-2 hover:bg-surface-2 hover:text-ink"
+                  >
+                    <span className="min-w-0 flex-1 py-2">{h.title}</span>
+                    <ArrowUpRight className="size-3.5 text-ink-3 transition-transform duration-150 group-hover:translate-x-px group-hover:-translate-y-px" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {actions}
+      </article>
+    );
+  }
+
+  const value = fmtValue(data.value, data.answer);
+  const { verdict, body } = splitAnswer(data.answer || "No answer text was returned.");
+  const bodyHtml = withCitations(md(body), sources);
+  const verdictHtml = verdict ? withCitations(md(verdict), sources) : "";
+  const ev = primaryEvidence(data);
+  const g = data.grounding;
+  const gScore = g && typeof g.score === "number" ? Math.round(g.score * 100) : null;
+
+  const onProseClick = (e: React.MouseEvent) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-cite]");
+    if (!b) return;
+    const i = Number(b.dataset.cite);
+    if (staff) p.onCite(i);
+    else setOpenNote(i);
+  };
 
   return (
     <article
-      aria-label={`Answer ${p.n}`}
+      aria-label="Answer"
       onClick={(e) => {
-        if (staff && !(e.target as HTMLElement).closest("button,input,label,a")) p.onSelect();
+        if (staff && !(e.target as HTMLElement).closest("button,input,label,a,table")) p.onSelect();
       }}
-      className={`enter relative rounded-[var(--radius)] border bg-surface p-4 shadow-[0_1px_2px_rgba(16,36,58,0.06)] sm:p-5 ${
-        data.refused ? "border-red/40" : p.selected && staff ? "border-brand ring-1 ring-brand" : "border-line"
-      } ${p.speaking ? "ring-2 ring-brand/50" : ""}`}
+      className={`enter overflow-hidden rounded-lg border bg-surface shadow-card transition-[border-color,box-shadow] duration-200 ${
+        p.selected && staff ? "border-line-strong ring-1 ring-line-strong" : "border-line"
+      }`}
     >
-      <header className="mb-3 flex flex-wrap items-center gap-2 text-xs text-ink-3">
-        <span className="font-semibold text-ink-2">ClauseGuard</span>
-        {data.refused && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-red-soft px-2 py-0.5 font-medium text-red">
-            <ShieldOff className="size-3.5" aria-hidden="true" /> Declined
-          </span>
-        )}
-        {p.speaking && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 font-medium text-brand" aria-live="polite">
-            <span className="flex h-3 items-end gap-[2px]" aria-hidden="true">
-              {[0, 1, 2].map((i) => (
-                <span key={i} className="speaking-bar w-[3px] rounded-sm bg-brand" style={{ height: "100%", animationDelay: `${i * 0.15}s` }} />
-              ))}
-            </span>
-            Speaking
-          </span>
-        )}
-        {staff && data.trace_id && <span className="ml-auto font-mono text-[11px]">trace {String(data.trace_id).slice(0, 12)}</span>}
-      </header>
+      {header}
 
-      {value && (
-        <div className="mb-3 inline-flex max-w-full items-baseline gap-2 rounded-xl bg-brand px-3.5 py-2 text-brand-ink">
-          <span className="text-[11px] font-medium uppercase tracking-wide opacity-80">{staff ? "Value" : "Answer"}</span>
-          <span className="tabular truncate text-xl font-semibold tracking-tight sm:text-2xl" aria-label={`Key value: ${value}`}>
+      <div className="px-5 pb-5 pt-4">
+        {value && (
+          <p className="tabular text-[28px] font-semibold leading-tight tracking-[-0.02em] text-ink" aria-label={`Answer: ${value}`}>
             {value}
-          </span>
-        </div>
-      )}
-
-      <div
-        className={`prose-answer ${staff ? "text-[15px]" : "text-base sm:text-[17px]"}`}
-        dangerouslySetInnerHTML={{ __html: md(data.answer || (data.refused ? "We can't answer this one." : "No answer text was returned.")) }}
-      />
-
-      {data.refused && (
-        <div className="mt-4 rounded-lg border border-line bg-surface-2 p-3 text-sm text-ink-2">
-          <p className="font-medium text-ink">Why this was declined</p>
-          <p className="mt-1">
-            {staff
-              ? "This was held back to protect restricted or out-of-scope information. You can ask about policy clauses, claim amounts, garages, or claims your role can access."
-              : "We kept this private to protect you and other customers. You can still ask about your own claim, what your policy covers, or how a payout is worked out."}
           </p>
-          {p.suggestions.length > 0 && (
-            <div className="mt-3">
-              <p className="text-xs text-ink-3">You could ask instead:</p>
-              <div className="mt-1.5 flex flex-wrap gap-1.5">
-                {p.suggestions.slice(0, 2).map((q) => (
-                  <button key={q} type="button" onClick={() => p.onAsk(q)} className="press btn min-h-10 text-left">
-                    {q}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      )}
+        )}
+        {verdict && (
+          <div
+            className={`prose-answer ${value ? "mt-1" : ""} text-[15px] font-medium !text-ink [&_*]:!text-ink`}
+            onClick={onProseClick}
+            dangerouslySetInnerHTML={{ __html: verdictHtml }}
+          />
+        )}
+        {(ev?.status || gScore != null) && (
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            {ev?.status && <StatusChip status={ev.status} effective={ev.effective} />}
+            {staff && gScore != null && (
+              <span className={`chip ${g?.passed === false ? "border-amber-line bg-amber-soft text-amber" : ""}`}>
+                <Check className="size-3" aria-hidden="true" />
+                Figures verified {gScore}%
+              </span>
+            )}
+          </div>
+        )}
+        <div
+          className={`prose-answer mt-4 ${staff ? "text-[14px]" : "text-[15px]"}`}
+          onClick={onProseClick}
+          dangerouslySetInnerHTML={{ __html: bodyHtml }}
+        />
+      </div>
 
       {!!data.flags?.length && (
-        <>
-          <SectionTitle>{staff ? "Data-quality flags" : "Please note"}</SectionTitle>
-          <ul className="space-y-1.5">
+        <div className="mx-5 mb-4 rounded-md border border-amber-line bg-amber-soft px-3 py-2.5">
+          <p className="flex items-center gap-1.5 text-[13px] font-medium text-amber">
+            <AlertTriangle className="size-3.5" aria-hidden="true" />
+            {staff ? `Flags · ${data.flags.length}` : "Please note"}
+          </p>
+          <ul className="mt-1 space-y-0.5 text-[13px] text-ink">
             {data.flags.map((f, i) => (
-              <li key={i} className="flex gap-2 rounded-lg border border-amber-line bg-amber-soft px-3 py-2 text-sm text-ink">
-                <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber" aria-hidden="true" />
-                <span>{f}</span>
-              </li>
+              <li key={i}>{f}</li>
             ))}
           </ul>
-        </>
+        </div>
       )}
 
       {data.worksheet && (
-        <>
-          <SectionTitle>{staff ? "Assessment worksheet" : "How we worked it out"}</SectionTitle>
+        <Section title={staff ? "Assessment worksheet" : "How we worked it out"} defaultOpen={staff}>
           <Worksheet ws={data.worksheet} staff={staff} />
-        </>
+        </Section>
       )}
 
       {!!data.next_steps?.length && (
-        <>
-          <SectionTitle>Next steps</SectionTitle>
-          <ul className="space-y-1">
-            {data.next_steps.map((s, i) => {
-              const id = `ns-${p.n}-${i}`;
+        <Section title="Next steps" count={data.next_steps.length}>
+          <ul className="-mx-2 space-y-px">
+            {data.next_steps.map((s, i) => (
+              <li key={i}>
+                <label className="flex min-h-9 cursor-pointer items-start gap-2.5 rounded-md px-2 py-2 text-[13px] hover:bg-surface-2">
+                  <input
+                    type="checkbox"
+                    checked={!!done[i]}
+                    onChange={() => setDone((d) => ({ ...d, [i]: !d[i] }))}
+                    className="mt-0.5 size-4 shrink-0 accent-[var(--accent)]"
+                  />
+                  <span className={done[i] ? "text-ink-3 line-through" : "text-ink"}>{s}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      {!staff && sources.length > 0 && (
+        <section className="border-t border-line px-5 py-3" aria-label="Sources">
+          <p className="mb-1 text-[12px] font-medium text-ink-3">Based on</p>
+          <ol className="space-y-0.5">
+            {sources.map((s, i) => {
+              const e = findEvidence(data, s);
+              const open = openNote === i;
               return (
                 <li key={i}>
-                  <label htmlFor={id} className="flex cursor-pointer items-start gap-2.5 rounded-lg px-2 py-1.5 text-sm hover:bg-surface-2">
-                    <input
-                      id={id}
-                      type="checkbox"
-                      checked={!!done[i]}
-                      onChange={() => setDone((d) => ({ ...d, [i]: !d[i] }))}
-                      className="mt-0.5 size-4 shrink-0 accent-[var(--brand)]"
-                    />
-                    <span className={done[i] ? "text-ink-3 line-through" : ""}>{s}</span>
-                  </label>
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => setOpenNote(open ? null : i)}
+                    className="press -mx-2 flex min-h-9 w-[calc(100%+16px)] items-center gap-2 rounded-md px-2 text-left text-[13px] text-ink-2 hover:bg-surface-2"
+                  >
+                    <span className="tabular w-4 text-[12px] text-ink-3">{i + 1}.</span>
+                    <span className="min-w-0 flex-1">{friendlySource(s)}</span>
+                    <ChevronDown className="chev size-3.5 text-ink-3" aria-hidden="true" />
+                  </button>
+                  <div className="reveal" data-open={open}>
+                    <div>
+                      <p className="mb-2 ml-6 whitespace-pre-line border-l-2 border-line pl-3 text-[13px] leading-relaxed text-ink-2">
+                        {reflow(e?.text) || "This is the part of your policy the answer relies on."}
+                      </p>
+                    </div>
+                  </div>
                 </li>
               );
             })}
-          </ul>
-        </>
+          </ol>
+        </section>
       )}
 
-      {sources.length > 0 && (
-        <>
-          <SectionTitle>{staff ? "Sources" : "Based on"}</SectionTitle>
-          <div className="flex flex-wrap gap-1.5">
-            {sources.map((src, i) => {
-              const isOpen = !!open[i];
-              return (
-                <button
-                  key={i}
-                  type="button"
-                  aria-expanded={isOpen}
-                  aria-controls={`evi-${p.n}-${i}`}
-                  onClick={() => {
-                    setOpen((o) => ({ ...o, [i]: !o[i] }));
-                    if (!isOpen) p.onCite(src);
-                  }}
-                  className={`press inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-full border px-3 py-1.5 text-left text-[13px] ${
-                    isOpen ? "border-brand bg-brand-soft text-brand" : "border-line bg-surface hover:border-brand/60"
-                  } ${staff ? "font-mono text-[12px]" : "sm:min-h-10"}`}
-                >
-                  <FileText className="size-3.5 shrink-0" aria-hidden="true" />
-                  <span className="truncate">{staff ? src : friendlySource(src)}</span>
-                  <ChevronDown className="chev size-3.5 shrink-0 opacity-60" aria-hidden="true" />
-                </button>
-              );
-            })}
-          </div>
-          <div className="mt-2 space-y-2">
-            {sources.map((src, i) => (
-              <div key={i} id={`evi-${p.n}-${i}`} className="reveal" data-open={!!open[i]}>
-                <div>{open[i] && <EvidenceBlock ev={findEvidence(data, src)} src={src} staff={staff} />}</div>
-              </div>
-            ))}
-          </div>
-        </>
-      )}
-
-      <footer className="mt-4 flex flex-wrap gap-2 border-t border-line pt-3">
-        {p.canSpeak &&
-          (p.speaking ? (
-            <button type="button" onClick={p.onStopSpeak} className="press btn">
-              <Square className="size-4" aria-hidden="true" /> Stop reading
-            </button>
-          ) : (
-            <button type="button" onClick={p.onSpeak} className="press btn">
-              <Volume2 className="size-4" aria-hidden="true" /> Read aloud
-            </button>
-          ))}
-        {staff && (
-          <>
-            <button
-              type="button"
-              className="press btn"
-              onClick={() =>
-                navigator.clipboard?.writeText(plain(data.answer)).then(() => {
-                  setCopied(true);
-                  setTimeout(() => setCopied(false), 1600);
-                })
-              }
-            >
-              {copied ? <Check className="size-4 text-green" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
-              {copied ? "Copied" : "Copy"}
-            </button>
-            <button type="button" className="press btn" onClick={p.onWhy}>
-              <GitBranch className="size-4" aria-hidden="true" /> Why this answer
-            </button>
-          </>
-        )}
-      </footer>
+      {actions}
     </article>
   );
 }

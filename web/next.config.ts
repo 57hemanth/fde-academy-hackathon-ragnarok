@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   // Static export: the FastAPI service serves web/out from app/static.
   ...(isDev ? {} : { output: "export" as const }),
   trailingSlash: true,
+  devIndicators: false,
+  agentRules: false,
   images: { unoptimized: true },
   turbopack: {
     rules: {
@@ -19,7 +21,7 @@ const nextConfig: NextConfig = {
   },
   ...(isDev
     ? {
-        experimental: { proxyTimeout: 120_000 }, // answers can take 40 s
+        experimental: { proxyTimeout: 120_000, agentUpgrade: false }, // answers can take 40 s
         async rewrites() {
           return [{ source: "/__api/:path*", destination: `${API_PROXY}/:path*` }];
         },

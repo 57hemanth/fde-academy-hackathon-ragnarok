@@ -1,170 +1,195 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Eye, Mic, MicOff, Plus, SendHorizontal, Sparkles, Volume2, VolumeX, X } from "lucide-react";
-import { ApiError, ask, getTrace, type AskResponse, type Role } from "@/lib/api";
-import { findEvidence, newId } from "@/lib/format";
-import { PERSONAS, ROLE_LABEL, customPersona, isStaffRole, type Persona } from "@/lib/personas";
+import {
+  ArrowUp,
+  BookOpen,
+  Calculator,
+  ChevronRight,
+  Inbox,
+  Languages,
+  Mic,
+  MicOff,
+  PanelRight,
+  Scale,
+  ShieldCheck,
+  Square,
+  UserRound,
+  Users,
+  Volume2,
+  VolumeX,
+  Wallet,
+  Wrench,
+} from "lucide-react";
+import { ApiError, ask, getTrace } from "@/lib/api";
+import { newId } from "@/lib/format";
+import { displayName, isStaffRole, type QuickIcon } from "@/lib/personas";
 import { useRecognition, useSynthesis } from "@/lib/speech";
-import AnswerCard, { EvidenceBlock } from "./AnswerCard";
+import { useWorkspace, type Entry } from "@/components/shell/Workspace";
+import AnswerCard from "./AnswerCard";
+import Inspector, { type InspectorTab } from "./Inspector";
 import { ErrorCard, LoadingCard } from "./StatusCards";
-import TraceTimeline, { type TraceState } from "./TraceTimeline";
+import type { TraceState } from "./TraceTimeline";
 
-type Entry = {
-  id: string;
-  question: string;
-  fromVoice: boolean;
-  startedAt: number;
-  status: "loading" | "done" | "error";
-  data?: AskResponse;
-  error?: { kind: ApiError["kind"]; message: string };
+const ICONS: Record<QuickIcon, typeof Calculator> = {
+  calculator: Calculator,
+  garage: Wrench,
+  approve: ShieldCheck,
+  rule: BookOpen,
+  queue: Inbox,
+  siu: Scale,
+  status: UserRound,
+  pay: Wallet,
+  language: Languages,
+  family: Users,
 };
 
+// The claims data is dated to this desk day.
+const DESK_DATE = "Friday, 18 Dec 2026";
+
+function greeting() {
+  const h = new Date().getHours();
+  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+}
+
 export default function Console() {
-  const [persona, setPersona] = useState<Persona>(PERSONAS[0]);
-  const [convId, setConvId] = useState<string>("");
-  const [entries, setEntries] = useState<Entry[]>([]);
+  const { persona, active, updateConversation, epoch } = useWorkspace();
+  const staff = isStaffRole(persona.role);
+  const entries = active?.entries || [];
+  const busy = entries.some((e) => e.status === "loading");
+
   const [input, setInput] = useState("");
   const [speakAnswers, setSpeakAnswers] = useState(false);
   const [toast, setToast] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [panelTab, setPanelTab] = useState<"evidence" | "trace">("evidence");
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [highlight, setHighlight] = useState<string | null>(null);
+  const [tab, setTab] = useState<InspectorTab>("sources");
+  const [openCite, setOpenCite] = useState<number | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [traces, setTraces] = useState<Record<string, TraceState>>({});
-  const [customOpen, setCustomOpen] = useState(false);
-  const [customId, setCustomId] = useState("");
-  const [customRole, setCustomRole] = useState<Role>("customer");
 
-  const staff = isStaffRole(persona.role);
-  const busy = entries.some((e) => e.status === "loading");
   const abortRef = useRef<AbortController | null>(null);
-  const convRef = useRef("");
   const speakRef = useRef(speakAnswers);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const threadEnd = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
   const synth = useSynthesis();
 
   useEffect(() => {
     speakRef.current = speakAnswers;
   }, [speakAnswers]);
 
+  // Switching conversation or user cancels anything in flight and resets local view state.
+  useEffect(() => {
+    abortRef.current?.abort();
+    synth.cancel();
+     
+    setSheetOpen(false);
+    setOpenCite(null);
+    const last = [...(active?.entries || [])].reverse().find((e) => e.status === "done");
+    setSelectedId(last?.id || null);
+     
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [epoch]);
+
   const showToast = useCallback((m: string) => {
     setToast(m);
     if (toastTimer.current) clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(""), 6000);
+    toastTimer.current = setTimeout(() => setToast(""), 5000);
   }, []);
-
-  const newConversation = useCallback(() => {
-    abortRef.current?.abort();
-    synth.cancel();
-    const id = newId();
-    convRef.current = id;
-    setConvId(id);
-    setEntries([]);
-    setSelectedId(null);
-    setHighlight(null);
-    setDrawerOpen(false);
-    setInput("");
-  }, [synth]);
-
-  // First conversation id is created on the client only.
-  // Deep links: ?as=vikram selects a persona, ?q=... asks a question straight away.
-  const [pendingQ, setPendingQ] = useState<string | null>(null);
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const p = PERSONAS.find((x) => x.key === params.get("as"));
-    if (p) setPersona(p);
-    newConversation();
-    if (params.get("q")) setPendingQ(params.get("q"));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const choosePersona = (p: Persona) => {
-    setPersona(p);
-    setCustomOpen(false);
-    newConversation();
-    setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 0);
-  };
 
   const scrollToEnd = () =>
-    setTimeout(() => threadEnd.current?.scrollIntoView({ block: "end", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }), 40);
+    setTimeout(() => {
+      const el = scrollRef.current;
+      if (el) el.scrollTo({ top: el.scrollHeight, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }, 40);
 
-  const loadTrace = useCallback(
-    async (entryId: string, traceId?: string, force = false) => {
-      if (!traceId) return;
-      let skip = false;
-      setTraces((t) => {
-        const cur = t[entryId];
-        if (!force && cur && (cur.status === "loading" || cur.status === "done")) {
-          skip = true;
-          return t;
-        }
-        return { ...t, [entryId]: { status: "loading" } };
-      });
-      if (skip) return;
-      try {
-        const trace = await getTrace(traceId);
-        setTraces((t) => ({ ...t, [entryId]: { status: "done", trace } }));
-      } catch (e) {
-        setTraces((t) => ({ ...t, [entryId]: { status: "error", error: e instanceof ApiError ? e.message : "error" } }));
+  const loadTrace = useCallback(async (entryId: string, traceId?: string, force = false) => {
+    if (!traceId) return;
+    let skip = false;
+    setTraces((t) => {
+      const cur = t[entryId];
+      if (!force && cur && (cur.status === "loading" || cur.status === "done")) {
+        skip = true;
+        return t;
       }
-    },
-    [],
-  );
+      return { ...t, [entryId]: { status: "loading" } };
+    });
+    if (skip) return;
+    try {
+      const trace = await getTrace(traceId);
+      setTraces((t) => ({ ...t, [entryId]: { status: "done", trace } }));
+    } catch (e) {
+      setTraces((t) => ({ ...t, [entryId]: { status: "error", error: e instanceof ApiError ? e.message : "" } }));
+    }
+  }, []);
 
   const send = useCallback(
     async (raw: string, fromVoice: boolean, replaceId?: string) => {
       const question = raw.trim();
-      if (!question) return;
-      if (entries.some((e) => e.status === "loading")) return;
+      if (!question || !active) return;
+      if (active.entries.some((e) => e.status === "loading")) return;
       synth.cancel();
       if (fromVoice) setSpeakAnswers(true);
+      const convId = active.id;
+      const who = active.persona;
       const id = replaceId || newId();
-      const entry: Entry = { id, question, fromVoice, startedAt: Date.now(), status: "loading" };
-      setEntries((es) => (replaceId ? es.map((e) => (e.id === replaceId ? entry : e)) : [...es, entry]));
+      const entry: Entry = { id, question, fromVoice, startedAt: Date.now(), askedAt: Date.now(), status: "loading" };
+      updateConversation(convId, (c) => ({
+        ...c,
+        entries: replaceId ? c.entries.map((e) => (e.id === replaceId ? entry : e)) : [...c.entries, entry],
+      }));
       setInput("");
       scrollToEnd();
-      const myConv = convRef.current;
       const ctrl = new AbortController();
       abortRef.current = ctrl;
       try {
         const data = await ask(
-          { question, user: { id: persona.id, role: persona.role }, conversation_id: myConv || null, debug: isStaffRole(persona.role) },
+          { question, user: { id: who.id, role: who.role }, conversation_id: active.serverId || null, debug: isStaffRole(who.role) },
           ctrl.signal,
         );
-        if (convRef.current !== myConv) return;
-        if (data.conversation_id && data.conversation_id !== myConv) {
-          convRef.current = data.conversation_id;
-          setConvId(data.conversation_id);
-        }
-        setEntries((es) => es.map((e) => (e.id === id ? { ...e, status: "done", data } : e)));
-        if (isStaffRole(persona.role)) {
+        updateConversation(convId, (c) => ({
+          ...c,
+          serverId: data.conversation_id || c.serverId,
+          entries: c.entries.map((e) => (e.id === id ? { ...e, status: "done", data } : e)),
+        }));
+        if (ctrl.signal.aborted) return;
+        if (isStaffRole(who.role)) {
           setSelectedId(id);
-          setHighlight(null);
+          setOpenCite(null);
+          setTab("sources");
         }
         if (speakRef.current || fromVoice) synth.speak(id, (data.refused ? "I can't share that. " : "") + (data.answer || ""));
-        scrollToEnd();
+        // Bring the top of the new answer into view (the headline matters more than the footer).
+        setTimeout(() => {
+          const el = document.getElementById("entry-" + id);
+          const box = scrollRef.current;
+          if (el && box) box.scrollTo({ top: el.offsetTop - 16, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        }, 60);
       } catch (err) {
-        if (convRef.current !== myConv) return;
         const e = err instanceof ApiError ? err : new ApiError("network", "Network error");
-        if (e.message === "cancelled") return;
-        setEntries((es) => es.map((x) => (x.id === id ? { ...x, status: "error", error: { kind: e.kind, message: e.message } } : x)));
+        if (e.message === "cancelled") {
+          updateConversation(convId, (c) => ({ ...c, entries: c.entries.filter((x) => x.id !== id) }));
+          return;
+        }
+        updateConversation(convId, (c) => ({
+          ...c,
+          entries: c.entries.map((x) => (x.id === id ? { ...x, status: "error", error: { kind: e.kind, message: e.message } } : x)),
+        }));
       } finally {
-        if (convRef.current === myConv) inputRef.current?.focus({ preventScroll: true });
+        if (!ctrl.signal.aborted) inputRef.current?.focus({ preventScroll: true });
       }
     },
-    [entries, persona, synth],
+    [active, synth, updateConversation],
   );
 
+  // ?q= deep link asks straight away (once a conversation exists).
+  const deepLinked = useRef(false);
   useEffect(() => {
-    if (pendingQ && convId) {
-      setPendingQ(null);
-      send(pendingQ, false);
-    }
-  }, [pendingQ, convId, send]);
+    if (deepLinked.current || !active) return;
+    deepLinked.current = true;
+    const q = new URLSearchParams(window.location.search).get("q");
+    if (q) send(q, false);
+  }, [active, send]);
 
   const rec = useRecognition({
     onInterim: (t) => setInput(t),
@@ -172,11 +197,10 @@ export default function Console() {
     onError: showToast,
   });
 
-  // Escape closes drawer / stops speech.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setDrawerOpen(false);
+        setSheetOpen(false);
         synth.cancel();
       }
     };
@@ -184,291 +208,205 @@ export default function Console() {
     return () => removeEventListener("keydown", onKey);
   }, [synth]);
 
-  // Load trace when the trace tab is shown for the selected answer.
-  const selected = entries.find((e) => e.id === selectedId && e.status === "done");
+  const selected = entries.find((e) => e.id === selectedId && e.status === "done") || null;
   useEffect(() => {
-    if (staff && selected && panelTab === "trace") loadTrace(selected.id, selected.data?.trace_id);
-  }, [staff, selected, panelTab, loadTrace]);
+    if (staff && selected && tab === "trace") loadTrace(selected.id, selected.data?.trace_id);
+  }, [staff, selected, tab, loadTrace]);
 
-  const onWhy = (id: string) => {
+  const isMobile = () => matchMedia("(max-width: 1023px)").matches;
+  const openInspector = (id: string, t: InspectorTab, cite: number | null = null) => {
     setSelectedId(id);
-    setPanelTab("trace");
-    if (matchMedia("(max-width: 1023px)").matches) setDrawerOpen(true);
+    setTab(t);
+    setOpenCite(cite);
+    if (isMobile()) setSheetOpen(true);
   };
-  const onCite = (id: string, src: string) => {
-    if (!staff) return;
-    setSelectedId(id);
-    setPanelTab("evidence");
-    setHighlight(src);
+
+  const fill = (q: string) => {
+    setInput(q);
+    requestAnimationFrame(() => {
+      const el = inputRef.current;
+      if (el) {
+        el.focus();
+        el.setSelectionRange(q.length, q.length);
+      }
+    });
   };
 
   const autosize = (el: HTMLTextAreaElement | null) => {
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = Math.min(el.scrollHeight, 160) + "px";
+    el.style.height = Math.min(el.scrollHeight, 168) + "px";
   };
   useEffect(() => autosize(inputRef.current), [input]);
 
-  const doneCount = entries.filter((e) => e.status === "done").length;
+  const cancel = () => abortRef.current?.abort();
+  const helpItems = persona.actions.map((a) => ({ title: a.title + " — " + a.desc.toLowerCase(), q: a.q }));
 
-  /* ---------- Side panel content ---------- */
-  const panel = (
-    <div className="flex h-full flex-col">
-      <div className="flex items-center gap-1 border-b border-line p-2" role="tablist" aria-label="Answer details">
-        {(["evidence", "trace"] as const).map((t) => (
-          <button
-            key={t}
-            role="tab"
-            type="button"
-            aria-selected={panelTab === t}
-            onClick={() => setPanelTab(t)}
-            className={`press relative rounded-md px-3 py-1.5 text-sm font-medium ${panelTab === t ? "bg-brand-soft text-brand" : "text-ink-2 hover:bg-surface-2"}`}
-          >
-            {t === "evidence" ? "Evidence" : "Why this answer"}
-          </button>
-        ))}
-        <button type="button" className="press btn ml-auto lg:hidden" onClick={() => setDrawerOpen(false)} aria-label="Close details">
-          <X className="size-4" aria-hidden="true" />
-        </button>
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto p-4" role="tabpanel">
-        {!selected ? (
-          <p className="text-sm text-ink-3">Ask a question. The clauses behind each answer and the steps taken to reach it appear here.</p>
-        ) : panelTab === "evidence" ? (
-          <div className="space-y-2">
-            <p className="mb-1 text-xs text-ink-3">
-              Answer {entries.filter((e) => e.status === "done").findIndex((e) => e.id === selected.id) + 1} · {selected.data?.sources?.length || 0} sources
-            </p>
-            {(selected.data?.sources || []).length === 0 && (selected.data?.evidence || []).length === 0 && (
-              <p className="text-sm text-ink-3">No sources were cited for this answer.</p>
-            )}
-            {(selected.data?.evidence || []).map((ev, i) => (
-              <EvidenceBlock key={"e" + i} ev={ev} src={ev.cite} staff highlight={!!highlight && (ev.cite === highlight || highlight.includes(ev.cite) || ev.cite.includes(highlight))} />
-            ))}
-            {(selected.data?.sources || [])
-              .filter((s) => !findEvidence(selected.data!, s))
-              .map((s, i) => (
-                <EvidenceBlock key={"s" + i} src={s} staff highlight={highlight === s} />
-              ))}
-          </div>
-        ) : (
-          <TraceTimeline
-            hasTrace={!!selected.data?.trace_id}
-            state={traces[selected.id] || { status: "idle" }}
-            onRetry={() => loadTrace(selected.id, selected.data?.trace_id, true)}
-          />
-        )}
-      </div>
-    </div>
+  const inspector = (onClose?: () => void) => (
+    <Inspector
+      data={selected?.data || null}
+      tab={tab}
+      setTab={setTab}
+      openCite={openCite}
+      setOpenCite={setOpenCite}
+      trace={(selected && traces[selected.id]) || { status: "idle" }}
+      onRetryTrace={() => selected && loadTrace(selected.id, selected.data?.trace_id, true)}
+      onClose={onClose}
+    />
   );
 
   return (
-    <div className={`mx-auto flex w-full min-w-0 flex-1 flex-col ${staff ? "max-w-[1440px]" : "max-w-3xl"}`}>
-      {/* ---------- Persona bar ---------- */}
-      <section aria-label="Persona" className="border-b border-line bg-surface/80 px-4 py-2.5 backdrop-blur">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="w-full text-xs font-medium text-ink-3 sm:w-auto">Act as</span>
-          <div className="-mx-1 flex min-w-0 max-w-full flex-1 gap-1.5 overflow-x-auto px-1 py-0.5 [scrollbar-width:none]">
-            {PERSONAS.map((p) => {
-              const active = persona.key === p.key;
-              return (
-                <button
-                  key={p.key}
-                  type="button"
-                  ref={active ? (el) => el?.scrollIntoView?.({ block: "nearest", inline: "nearest" }) : undefined}
-                  aria-pressed={active}
-                  onClick={() => choosePersona(p)}
-                  className={`press flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-3 py-1 text-left text-sm ${
-                    active ? "border-brand bg-brand text-brand-ink" : "border-line bg-surface hover:border-brand/60"
-                  }`}
-                >
-                  <span className="font-semibold">{p.name}</span>
-                  <span className={`text-[11px] ${active ? "opacity-85" : "text-ink-3"}`}>
-                    {ROLE_LABEL[p.role]}
-                    {p.key === "karan" ? " (family)" : ""} · {p.id}
-                  </span>
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              aria-pressed={persona.key === "custom"}
-              aria-expanded={customOpen}
-              aria-controls="custom-persona"
-              onClick={() => setCustomOpen((o) => !o)}
-              className={`press flex min-h-10 shrink-0 items-center gap-1 rounded-full border px-3 py-1 text-sm ${
-                persona.key === "custom" ? "border-brand bg-brand text-brand-ink" : "border-dashed border-line bg-surface hover:border-brand/60"
-              }`}
-            >
-              <Plus className="size-3.5" aria-hidden="true" /> {persona.key === "custom" ? `${persona.id}` : "Custom"}
-            </button>
-          </div>
-        </div>
-        <div className="reveal" data-open={customOpen}>
-          <div>
-            <form
-              id="custom-persona"
-              className="flex flex-wrap items-end gap-2 pt-2.5"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const id = customId.trim();
-                if (id) choosePersona(customPersona(id, customRole));
-              }}
-            >
-              <label className="text-xs text-ink-2">
-                User ID
-                <input
-                  value={customId}
-                  onChange={(e) => setCustomId(e.target.value)}
-                  placeholder="e.g. CU-10042"
-                  className="mt-1 block h-9 w-36 rounded-md border border-line bg-surface px-2 font-mono text-sm"
-                  tabIndex={customOpen ? 0 : -1}
-                />
-              </label>
-              <label className="text-xs text-ink-2">
-                Role
-                <select
-                  value={customRole}
-                  onChange={(e) => setCustomRole(e.target.value as Role)}
-                  className="mt-1 block h-9 rounded-md border border-line bg-surface px-2 text-sm"
-                  tabIndex={customOpen ? 0 : -1}
-                >
-                  <option value="customer">Customer</option>
-                  <option value="claims_executive">Claims Executive</option>
-                  <option value="claims_manager">Claims Manager</option>
-                </select>
-              </label>
-              <button type="submit" className="press btn btn-primary h-9" tabIndex={customOpen ? 0 : -1}>
-                Use this ID
-              </button>
-            </form>
-          </div>
-        </div>
-        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-ink-2">
-            Acting as <strong className="text-ink">{persona.name ? `${persona.name} · ` : ""}{ROLE_LABEL[persona.role]}</strong>{" "}
-            <span className="font-mono text-ink-3">{persona.id}</span>
-          </span>
-          {persona.role === "claims_manager" && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-violet/30 bg-violet-soft px-2 py-0.5 font-medium text-violet">
-              <Eye className="size-3.5" aria-hidden="true" /> Manager view: restricted data visible
+    <div className="flex min-h-0 flex-1">
+      <section aria-label="Assistant" className="flex min-w-0 flex-1 flex-col">
+        {/* ---------- Top bar ---------- */}
+        <div className="flex h-12 shrink-0 items-center gap-2 border-b border-line bg-bg px-4">
+          <h1 className="min-w-0 flex-1 truncate text-[13px] font-medium">
+            {entries.length ? entries[0].question : "New conversation"}
+            <span className="ml-2 hidden font-normal text-ink-3 sm:inline">
+              {displayName(persona)} · {persona.roleLabel}
             </span>
-          )}
-          {staff && <span className="hidden text-ink-3 sm:inline">Contact details are masked.</span>}
-          <div className="ml-auto flex items-center gap-2">
+          </h1>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={speakAnswers}
+            onClick={() => {
+              if (!synth.supported) return showToast("Reading answers aloud isn't supported in this browser.");
+              setSpeakAnswers((s) => {
+                if (s) synth.cancel();
+                return !s;
+              });
+            }}
+            title="Read answers aloud"
+            className={`press btn btn-ghost h-8 px-2 ${speakAnswers ? "!bg-accent-soft !text-accent" : ""}`}
+          >
+            {speakAnswers ? <Volume2 className="size-4" aria-hidden="true" /> : <VolumeX className="size-4" aria-hidden="true" />}
+            <span className="hidden sm:inline">Read aloud</span>
+          </button>
+          {staff && (
             <button
               type="button"
-              role="switch"
-              aria-checked={speakAnswers}
-              onClick={() => {
-                if (!synth.supported) return showToast("Reading answers aloud isn't supported in this browser.");
-                setSpeakAnswers((s) => {
-                  if (s) synth.cancel();
-                  return !s;
-                });
-              }}
-              className={`press inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 ${
-                speakAnswers ? "border-brand bg-brand-soft text-brand" : "border-line bg-surface text-ink-2"
-              }`}
+              className="press btn btn-ghost h-8 px-2 lg:hidden"
+              onClick={() => setSheetOpen(true)}
+              disabled={!selected}
+              aria-label="Show sources"
             >
-              {speakAnswers ? <Volume2 className="size-4" aria-hidden="true" /> : <VolumeX className="size-4" aria-hidden="true" />}
-              Speak answers
+              <PanelRight className="size-4" aria-hidden="true" /> Sources
             </button>
-            <button type="button" onClick={newConversation} className="press btn min-h-9" title={convId ? `Conversation ${convId.slice(0, 8)}` : undefined}>
-              New<span className="hidden sm:inline"> conversation</span>
-            </button>
-          </div>
+          )}
         </div>
-      </section>
 
-      <div className={`flex min-h-0 flex-1 ${staff ? "lg:grid lg:grid-cols-[minmax(0,1fr)_400px]" : ""}`}>
-        {/* ---------- Thread + composer ---------- */}
-        <section aria-label="Conversation" className="flex min-w-0 flex-1 flex-col">
-          <div className="flex-1 space-y-4 px-4 py-5" aria-live="polite" aria-relevant="additions">
+        {/* ---------- Thread ---------- */}
+        <div ref={scrollRef} className="relative min-h-0 flex-1 overflow-y-auto scroll-thin" aria-live="polite" aria-relevant="additions">
+          <div className="mx-auto w-full max-w-[760px] px-4 py-6 sm:py-8">
             {entries.length === 0 && (
-              <div className="enter mx-auto max-w-2xl py-6 text-center sm:py-10">
-                <span className="mx-auto mb-4 grid size-12 place-items-center rounded-2xl bg-brand-soft text-brand" aria-hidden="true">
-                  <Sparkles className="size-6" />
-                </span>
-                <h1 className="text-balance text-2xl font-semibold tracking-tight sm:text-[28px]">
-                  {staff ? "What do you need to check?" : `Hi${persona.name ? " " + persona.name : ""}! How can we help with your claim?`}
-                </h1>
-                <p className="mx-auto mt-2 max-w-md text-pretty text-ink-2">
+              <div className="enter">
+                <p className="text-[13px] text-ink-3">{DESK_DATE}</p>
+                <h2 className="mt-1 text-[28px] font-semibold leading-tight tracking-[-0.02em]">
+                  {greeting()}
+                  {persona.name ? `, ${persona.name}` : ""}
+                </h2>
+                <p className="mt-1.5 text-[14px] text-ink-2">
                   {staff
-                    ? "Every number comes with the clause behind it."
-                    : "Ask in your own words, in English or Hinglish. We'll show you exactly which part of your policy the answer comes from."}
+                    ? "Ask about a claim, a clause or a garage. Every figure links to the clause behind it."
+                    : "Ask about your claim in English or Hinglish. Every answer shows which part of your policy it comes from."}
                 </p>
-                <ul className={`mt-6 grid gap-2 text-left ${staff ? "sm:grid-cols-2" : ""}`} aria-label="Suggested questions">
-                  {persona.suggestions.map((q) => (
-                    <li key={q}>
-                      <button
-                        type="button"
-                        onClick={() => send(q, false)}
-                        className={`press w-full rounded-xl border border-line bg-surface px-4 text-left hover:border-brand/60 hover:bg-brand-soft/40 ${
-                          staff ? "py-3 text-sm" : "min-h-14 py-3.5 text-base"
-                        }`}
-                      >
-                        {q}
-                      </button>
-                    </li>
-                  ))}
+
+                <p className="mb-2 mt-8 text-[12px] font-medium text-ink-3">Start with</p>
+                <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface shadow-card">
+                  {persona.actions.map((a) => {
+                    const I = ICONS[a.icon];
+                    return (
+                      <li key={a.title}>
+                        <button
+                          type="button"
+                          onClick={() => fill(a.q)}
+                          className="press group flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left hover:bg-surface-2 active:!scale-100"
+                        >
+                          <span className="grid size-8 shrink-0 place-items-center rounded-md border border-line bg-surface text-ink-2" aria-hidden="true">
+                            <I className="size-4" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-[14px] font-medium text-ink">{a.title}</span>
+                            <span className="block truncate text-[13px] text-ink-3">{a.desc}</span>
+                          </span>
+                          <ChevronRight
+                            className="size-4 shrink-0 text-ink-3 transition-transform duration-150 group-hover:translate-x-0.5"
+                            aria-hidden="true"
+                          />
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
-                {!rec.supported && (
-                  <p className="mt-4 text-xs text-ink-3">Voice questions need Chrome or Edge. You can always type.</p>
-                )}
+                {!rec.supported && <p className="mt-4 text-[12px] text-ink-3">Voice questions need Chrome or Edge. You can always type.</p>}
               </div>
             )}
 
-            {entries.map((e, idx) => {
-              const n = entries.slice(0, idx + 1).filter((x) => x.status === "done").length;
-              return (
-                <div key={e.id} className="space-y-3">
-                  <div className="enter ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-navy px-4 py-2.5 text-[15px] text-white dark:bg-surface-2 dark:text-ink">
-                    {e.fromVoice && (
-                      <span className="mb-0.5 flex items-center gap-1 text-[11px] uppercase tracking-wide opacity-70">
-                        <Mic className="size-3" aria-hidden="true" /> Spoken
-                      </span>
-                    )}
-                    {e.question}
-                  </div>
-                  {e.status === "loading" && <LoadingCard startedAt={e.startedAt} />}
+            <div className="space-y-4">
+              {entries.map((e) => (
+                <div key={e.id} id={"entry-" + e.id} className="scroll-mt-4">
+                  {e.status === "loading" && (
+                    <div className="space-y-2">
+                      <p className="px-1 text-[13px] text-ink-2">
+                        <span className="font-medium text-ink">{displayName(persona)}</span> · {e.question}
+                      </p>
+                      <LoadingCard startedAt={e.startedAt} onCancel={cancel} />
+                    </div>
+                  )}
                   {e.status === "error" && e.error && (
-                    <ErrorCard kind={e.error.kind} message={e.error.message} onRetry={() => send(e.question, e.fromVoice, e.id)} />
+                    <div className="space-y-2">
+                      <p className="px-1 text-[13px] text-ink-2">
+                        <span className="font-medium text-ink">{displayName(persona)}</span> · {e.question}
+                      </p>
+                      <ErrorCard kind={e.error.kind} message={e.error.message} onRetry={() => send(e.question, e.fromVoice, e.id)} />
+                    </div>
                   )}
                   {e.status === "done" && e.data && (
                     <AnswerCard
-                      n={n}
+                      question={e.question}
+                      asker={displayName(active?.persona || persona)}
+                      askedAt={e.askedAt}
+                      fromVoice={e.fromVoice}
                       data={e.data}
                       staff={staff}
                       selected={selectedId === e.id}
                       speaking={synth.speakingId === e.id}
                       canSpeak={synth.supported}
+                      activeCite={selectedId === e.id ? openCite : null}
                       onSelect={() => setSelectedId(e.id)}
-                      onWhy={() => onWhy(e.id)}
+                      onTrace={() => openInspector(e.id, "trace")}
+                      onCite={(i) => openInspector(e.id, "sources", i)}
                       onSpeak={() => synth.speak(e.id, (e.data!.refused ? "I can't share that. " : "") + (e.data!.answer || ""))}
                       onStopSpeak={synth.cancel}
-                      onCite={(src) => onCite(e.id, src)}
-                      suggestions={persona.suggestions}
-                      onAsk={(q) => send(q, false)}
+                      helpItems={helpItems}
+                      onFill={fill}
                     />
                   )}
                 </div>
-              );
-            })}
-            <div ref={threadEnd} />
+              ))}
+            </div>
           </div>
+        </div>
 
-          {/* ---------- Composer ---------- */}
-          <form
-            className="sticky bottom-0 border-t border-line bg-bg/90 px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur"
-            onSubmit={(e) => {
-              e.preventDefault();
-              send(input, false);
-            }}
-          >
+        {/* ---------- Composer ---------- */}
+        <form
+          className="shrink-0 bg-bg px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            send(input, false);
+          }}
+        >
+          <div className="mx-auto w-full max-w-[760px]">
+            {rec.listening && (
+              <p className="fade mb-1.5 flex items-center gap-2 px-1 text-[12px] font-medium text-red" aria-live="polite">
+                <span className="size-1.5 animate-pulse rounded-full bg-red motion-reduce:animate-none" aria-hidden="true" />
+                Listening… (en-IN)
+              </p>
+            )}
             <div
-              className={`flex items-end gap-2 rounded-2xl border bg-surface p-1.5 pl-3 shadow-sm transition-colors duration-200 focus-within:border-brand ${
-                rec.listening ? "border-red/60" : "border-line"
+              className={`flex items-end gap-1 rounded-xl border bg-surface p-1.5 pl-3.5 shadow-card transition-[border-color,box-shadow] duration-150 focus-within:border-line-strong focus-within:shadow-pop ${
+                rec.listening ? "border-red/50" : "border-line-strong/70"
               }`}
             >
               <label htmlFor="q" className="sr-only">
@@ -487,10 +425,8 @@ export default function Console() {
                   }
                 }}
                 aria-busy={busy}
-                placeholder={
-                  rec.listening ? "Listening…" : staff ? "Ask about a claim, a clause or a garage…" : "Ask about your claim, in English or Hinglish…"
-                }
-                className="max-h-40 min-h-10 flex-1 resize-none bg-transparent py-2 text-base outline-none placeholder:text-ink-3 focus-visible:outline-none sm:text-[15px]"
+                placeholder={rec.listening ? "Listening…" : staff ? "Ask about a claim or clause" : "Ask about your claim"}
+                className="max-h-[168px] min-h-10 flex-1 resize-none bg-transparent py-2 text-[16px] leading-6 outline-none placeholder:text-ink-3 focus-visible:outline-none sm:text-[14px]"
               />
               <button
                 type="button"
@@ -501,54 +437,56 @@ export default function Console() {
                 }}
                 aria-pressed={rec.listening}
                 aria-label={rec.listening ? "Stop listening" : "Ask by voice"}
-                title={rec.supported ? "Ask by voice (English or Hinglish)" : "Voice input isn't supported in this browser"}
-                className={`press grid size-11 shrink-0 place-items-center rounded-xl ${
-                  rec.listening ? "pulse-ring bg-red text-white" : "bg-surface-2 text-ink-2 hover:text-brand"
-                } ${!rec.supported ? "opacity-60" : ""}`}
+                title={rec.supported ? "Ask by voice" : "Voice input isn't supported in this browser"}
+                className={`press grid size-10 shrink-0 place-items-center rounded-lg ${
+                  rec.listening ? "level-ring bg-red text-white" : "text-ink-2 hover:bg-surface-2 hover:text-ink"
+                } ${!rec.supported ? "opacity-50" : ""}`}
               >
-                {rec.supported ? <Mic className="size-5" aria-hidden="true" /> : <MicOff className="size-5" aria-hidden="true" />}
+                {rec.listening ? <Square className="size-3.5 fill-current" aria-hidden="true" /> : rec.supported ? <Mic className="size-[18px]" aria-hidden="true" /> : <MicOff className="size-[18px]" aria-hidden="true" />}
               </button>
-              <button
-                type="submit"
-                disabled={busy || !input.trim()}
-                aria-label="Send question"
-                className="press grid size-11 shrink-0 place-items-center rounded-xl bg-brand text-brand-ink disabled:opacity-40"
-              >
-                <SendHorizontal className="size-5" aria-hidden="true" />
-              </button>
+              {busy ? (
+                <button type="button" onClick={cancel} aria-label="Stop" className="press grid size-10 shrink-0 place-items-center rounded-lg bg-ink text-bg">
+                  <Square className="size-3.5 fill-current" aria-hidden="true" />
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  disabled={!input.trim()}
+                  aria-label="Send"
+                  className="press grid size-10 shrink-0 place-items-center rounded-lg bg-accent text-accent-ink hover:bg-accent-hover disabled:bg-surface-3 disabled:text-ink-3"
+                >
+                  <ArrowUp className="size-[18px]" aria-hidden="true" />
+                </button>
+              )}
             </div>
-            <p className="mt-1.5 text-center text-[11px] text-ink-3" aria-live="polite">
-              {toast ||
-                (rec.listening
-                  ? "Listening… speak your question. It sends when you stop."
-                  : busy
-                    ? "Working on your answer…"
-                    : "Enter to send · Shift+Enter for a new line · tap the mic to speak")}
+            <p className="mt-1.5 hidden h-4 px-1 text-[11px] text-ink-3 sm:block" aria-live="polite">
+              {toast || (
+                <>
+                  <kbd className="font-sans">Enter</kbd> to send · <kbd className="font-sans">Shift Enter</kbd> for a new line
+                </>
+              )}
             </p>
-          </form>
-        </section>
+            {toast && <p className="mt-1.5 px-1 text-[12px] text-ink-2 sm:hidden">{toast}</p>}
+          </div>
+        </form>
+      </section>
 
-        {/* ---------- Side panel (staff) ---------- */}
-        {staff && (
-          <>
-            <aside aria-label="Evidence and trace" className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] border-l border-line bg-surface lg:block">
-              {panel}
-            </aside>
-            {drawerOpen && (
-              <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Answer details">
-                <button type="button" aria-label="Close details" className="absolute inset-0 bg-black/40" onClick={() => setDrawerOpen(false)} />
-                <div className="enter absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-hidden rounded-t-2xl bg-surface shadow-xl sm:inset-y-0 sm:left-auto sm:right-0 sm:max-h-none sm:w-[420px] sm:rounded-none">
-                  {panel}
-                </div>
+      {/* ---------- Inspector (staff) ---------- */}
+      {staff && (
+        <>
+          <aside aria-label="Inspector" className="hidden w-[360px] shrink-0 border-l border-line bg-surface lg:block">
+            {inspector()}
+          </aside>
+          {sheetOpen && (
+            <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Sources">
+              <button type="button" aria-label="Close" className="fade absolute inset-0 bg-[var(--scrim)]" onClick={() => setSheetOpen(false)} />
+              <div className="sheet-up absolute inset-x-0 bottom-0 flex h-[80dvh] flex-col overflow-hidden rounded-t-xl border-t border-line bg-surface shadow-pop">
+                <div className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-line-strong" aria-hidden="true" />
+                <div className="min-h-0 flex-1">{inspector(() => setSheetOpen(false))}</div>
               </div>
-            )}
-          </>
-        )}
-      </div>
-      {staff && doneCount > 0 && (
-        <span className="sr-only" aria-live="polite">
-          {doneCount} answers in this conversation
-        </span>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

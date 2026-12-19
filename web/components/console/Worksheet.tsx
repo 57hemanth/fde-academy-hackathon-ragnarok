@@ -5,72 +5,69 @@ const shortClause = (c?: string) =>
   (c || "")
     .replace(/^\d+_/, "")
     .replace(/\.(pdf|docx?|md|txt|xlsx?|csv)/i, "")
-    .replace(/_/g, " ");
+    .replace(/_/g, " ")
+    .replace(/Policy Wording Private Car /i, "Wording ")
+    .replace(/\s*\(.*\)$/, "")
+    .replace(/^Wording v\d+,\s*/i, "");
 
 export default function Worksheet({ ws, staff }: { ws: WS; staff: boolean }) {
-  const meta: string[] = [];
-  if (ws.wording_version) meta.push(`Wording ${ws.wording_version}`);
-  if (ws.vehicle_age_months != null) meta.push(`Vehicle age ${ws.vehicle_age_months} months`);
   const rows = ws.rows || [];
+  const th = "whitespace-nowrap px-3 py-2 text-[12px] font-medium text-ink-3";
   return (
     <div>
-      {(meta.length > 0 || ws.total_loss) && (
-        <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-ink-3">
-          {meta.join(" · ")}
-          {ws.total_loss && <span className="rounded-full bg-amber-soft px-2 py-0.5 font-medium text-amber">Total loss</span>}
-        </div>
-      )}
-      <div
-        className="overflow-x-auto rounded-lg border border-line"
-        tabIndex={0}
-        role="region"
-        aria-label="Assessment worksheet, scrollable"
-      >
-        <table className="tabular w-full min-w-[560px] border-collapse text-[13px]">
+      <div className="overflow-x-auto rounded-md border border-line scroll-thin" tabIndex={0} role="region" aria-label="Assessment worksheet">
+        <table className="tabular w-full min-w-[600px] border-collapse text-[13px]">
           <caption className="sr-only">Assessment worksheet</caption>
-          <thead className="bg-surface-2 text-left text-[11px] uppercase tracking-wide text-ink-3">
+          <thead className="bg-surface-2 text-left">
             <tr>
-              <th scope="col" className="px-3 py-2 font-semibold">Part</th>
-              <th scope="col" className="px-3 py-2 font-semibold">Material</th>
-              <th scope="col" className="px-3 py-2 text-right font-semibold">Part cost</th>
-              <th scope="col" className="px-3 py-2 text-right font-semibold">Dep.</th>
-              <th scope="col" className="px-3 py-2 text-right font-semibold">After dep.</th>
-              <th scope="col" className="px-3 py-2 text-right font-semibold">Labour</th>
-              {staff && <th scope="col" className="px-3 py-2 font-semibold">Clause</th>}
+              <th scope="col" className={th}>Part</th>
+              <th scope="col" className={th}>Material</th>
+              <th scope="col" className={`${th} text-right`}>Part cost</th>
+              <th scope="col" className={`${th} text-right`}>Dep.</th>
+              <th scope="col" className={`${th} text-right`}>After dep.</th>
+              <th scope="col" className={`${th} text-right`}>Labour</th>
+              {staff && <th scope="col" className={th}>Clause</th>}
             </tr>
           </thead>
           <tbody>
-            {rows.map((r, i) => (
-              <tr key={i} className="border-t border-line">
-                <td className="px-3 py-2 font-medium">{r.part ?? ""}</td>
-                <td className="px-3 py-2 text-ink-2">{r.material ?? ""}</td>
-                <td className="px-3 py-2 text-right">{money(r.part_cost)}</td>
-                <td className="px-3 py-2 text-right text-ink-2">{r.rate ?? ""}</td>
-                <td className="px-3 py-2 text-right">{money(r.after_depreciation)}</td>
-                <td className="px-3 py-2 text-right">{money(r.labour)}</td>
-                {staff && <td className="max-w-[220px] px-3 py-2 font-mono text-[11px] text-ink-3">{shortClause(r.clause)}</td>}
-              </tr>
-            ))}
+            {rows.map((r, i) => {
+              const notPayable = /not payable/i.test(String(r.rate ?? ""));
+              return (
+                <tr key={i} className="border-t border-line">
+                  <td className="whitespace-nowrap px-3 py-2 text-ink">{r.part ?? ""}</td>
+                  <td className="px-3 py-2 capitalize text-ink-2">{r.material ?? ""}</td>
+                  <td className="px-3 py-2 text-right text-ink-2">{money(r.part_cost)}</td>
+                  <td className={`whitespace-nowrap px-3 py-2 text-right ${notPayable ? "text-amber" : "text-ink-2"}`}>{r.rate ?? ""}</td>
+                  <td className="px-3 py-2 text-right text-ink">{money(r.after_depreciation)}</td>
+                  <td className="px-3 py-2 text-right text-ink">{money(r.labour)}</td>
+                  {staff && (
+                    <td className="max-w-[160px] truncate px-3 py-2 font-mono text-[11px] text-ink-3" title={r.clause}>
+                      {shortClause(r.clause)}
+                    </td>
+                  )}
+                </tr>
+              );
+            })}
           </tbody>
-          <tfoot className="border-t-2 border-line">
+          <tfoot>
             {ws.subtotal != null && (
-              <tr>
-                <td colSpan={5} className="px-3 py-1.5 text-ink-2">Subtotal</td>
-                <td className="px-3 py-1.5 text-right font-medium">{money(ws.subtotal)}</td>
+              <tr className="border-t border-line-strong">
+                <td colSpan={5} className="px-3 py-2 text-ink-2">Subtotal</td>
+                <td className="px-3 py-2 text-right text-ink">{money(ws.subtotal)}</td>
                 {staff && <td />}
               </tr>
             )}
             {(ws.deductibles || []).map((d, i) => (
-              <tr key={i}>
-                <td colSpan={5} className="px-3 py-1.5 text-ink-2">Less: {d.name ?? "Deductible"}</td>
-                <td className="px-3 py-1.5 text-right">−{isNum(d.amount) ? money(d.amount) : (d.amount ?? "—")}</td>
-                {staff && <td className="px-3 py-1.5 font-mono text-[11px] text-ink-3">{shortClause(d.clause)}</td>}
+              <tr key={i} className="border-t border-line">
+                <td colSpan={5} className="px-3 py-2 text-ink-2">Less {d.name ?? "deductible"}</td>
+                <td className="whitespace-nowrap px-3 py-2 text-right text-ink-2">−{isNum(d.amount) ? money(d.amount) : (d.amount ?? "—")}</td>
+                {staff && <td className="truncate px-3 py-2 font-mono text-[11px] text-ink-3">{shortClause(d.clause)}</td>}
               </tr>
             ))}
             {ws.payable != null && (
-              <tr className="bg-brand-soft">
-                <td colSpan={5} className="px-3 py-2 font-semibold">{staff ? "Payable" : "LaneSure pays"}</td>
-                <td className="px-3 py-2 text-right text-[15px] font-semibold text-brand">{money(ws.payable)}</td>
+              <tr className="border-t border-line-strong bg-surface-2">
+                <td colSpan={5} className="px-3 py-2.5 font-semibold text-ink">{staff ? "Payable" : "LaneSure pays"}</td>
+                <td className="px-3 py-2.5 text-right text-[14px] font-semibold text-ink">{money(ws.payable)}</td>
                 {staff && <td />}
               </tr>
             )}
@@ -78,9 +75,12 @@ export default function Worksheet({ ws, staff }: { ws: WS; staff: boolean }) {
         </table>
       </div>
       {!!ws.notes?.length && (
-        <ul className="mt-2 list-disc space-y-0.5 pl-5 text-xs text-ink-3">
+        <ul className="mt-2 space-y-1 text-[13px] text-ink-2">
           {ws.notes.map((n, i) => (
-            <li key={i}>{n}</li>
+            <li key={i} className="flex gap-2">
+              <span className="mt-[9px] size-1 shrink-0 rounded-full bg-ink-3" aria-hidden="true" />
+              {n}
+            </li>
           ))}
         </ul>
       )}

@@ -127,3 +127,65 @@ export function md(text: string) {
   flushPara();
   return out.join("");
 }
+
+/** "2026-10-01" -> "1 Oct 2026". Leaves anything else untouched. */
+export function fmtDate(d?: string | null) {
+  if (!d || d === "None") return "";
+  const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return String(d);
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${parseInt(m[3], 10)} ${months[parseInt(m[2], 10) - 1]} ${m[1]}`;
+}
+
+/** The part of a source after the document name, e.g. "clause C8", "Schedule A", "section 9.5". */
+export function sourceFragment(src: string) {
+  const s = String(src);
+  const i = s.search(/,\s|#|::|§/);
+  return i >= 0 ? s.slice(i).replace(/^(,\s*|#|::|§)/, "").trim() : "";
+}
+
+/** Document part of a source, prettified: "01_Policy_Wording_Private_Car_v4.pdf" -> "Policy Wording Private Car v4". */
+export function sourceDoc(src: string) {
+  const s = String(src);
+  const i = s.search(/,\s|#|::|§/);
+  const raw = i >= 0 ? s.slice(0, i) : s;
+  if (/^database:/i.test(raw)) return raw.replace(/^database:\s*/i, "Record · ").replace(/_/g, " ");
+  return raw
+    .replace(/\.(md|pdf|txt|json|csv|docx?|xlsx?|png|jpe?g|mp3|wav|m4a)$/i, "")
+    .replace(/^\d+[_-]/, "")
+    .replace(/[_-]+/g, " ")
+    .trim();
+}
+
+/**
+ * Split an answer into a one-line verdict and the explanation. Also turns inline
+ * "1) … 2) …" runs into a real list so the explanation scans.
+ */
+export function splitAnswer(answer: string): { verdict: string; body: string } {
+  let text = String(answer || "").trim();
+  if ((text.match(/(?:^|\s)\d\)\s/g) || []).length >= 2) text = text.replace(/(^|\s)(\d)\)\s/g, "\n$2. ");
+  if (/^\s*([-*•]|\d+[.)])\s/.test(text) || text.length < 140) return { verdict: "", body: text };
+  const m = text.match(/^([^\n]{20,220}?[.!?])(\s+)(?=[A-Z0-9₹"(])/);
+  if (!m) return { verdict: "", body: text };
+  return { verdict: m[1].trim(), body: text.slice(m[0].length).trim() };
+}
+
+/** Insert inline citation markers after the first mention of each cited fragment. */
+export function withCitations(html: string, sources: string[]) {
+  let out = html;
+  sources.forEach((src, i) => {
+    const frag = sourceFragment(src);
+    if (!frag || frag.length < 3) return;
+    const esc = frag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp(`(\\b${esc})(?!\\w)(?!\\.\\d)(?![^<]*>)`, "i");
+    if (!re.test(out)) return;
+    out = out.replace(
+      re,
+      `$1<button type="button" class="cite" data-cite="${i}" aria-label="Source ${i + 1}">${i + 1}</button>`,
+    );
+  });
+  return out;
+}
+
+/** Re-flow extracted clause text: keep paragraph breaks, join hard-wrapped lines. */
+export const reflow = (t?: string) => String(t || "").replace(/\r/g, "").replace(/([^\n])\n(?!\n|\s*(?:[-*•]|\d+[.)]|[a-z]\)|\(?[ivx]+\))\s)/g, "$1 ").trim();

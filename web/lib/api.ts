@@ -42,15 +42,17 @@ export interface AskResponse {
   flags?: string[];
   next_steps?: string[];
   evidence?: Evidence[];
+  grounding?: { score?: number; checked?: number; missing?: string[]; passed?: boolean } | null;
 }
 export interface TraceStep {
   type?: "llm" | "tool" | "guard" | string;
   name?: string;
   args?: Record<string, unknown>;
   summary?: string;
-  ms?: number;
-  tokens_in?: number;
-  tokens_out?: number;
+  agent?: string;
+  ms?: number | string;
+  tokens_in?: number | string;
+  tokens_out?: number | string;
 }
 export interface Trace {
   steps?: TraceStep[];
