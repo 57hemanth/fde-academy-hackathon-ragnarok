@@ -12,10 +12,10 @@
   "scanned": true
  },
  "warnings": [
-  "page 1: OCR confidence 67; vision model unavailable (nvidia/nemotron-3.5-super-vl:free: InternalServerError; google/gemma-4-31b-it:free: RateLimitError; google/gemma-4-26b-a4b-it:free: RateLimitError; nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free: RateLimitError; nvidia/nemotron-3.5-super-vl:free: InternalServerError; google/gemma-4-31b-it:free: RateLimitError; google/gemma-4-26b-a4b-it:free: RateLimitError; nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free: InternalServerError; nvidia/nemotron-3.5-super-vl:free: InternalServerError; google/gemma-4-31b-it:free: RateLimitError; google/gemma-4-26b-a4b-it:free: RateLimitError; nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free: InternalServerError)"
+  "page 1: OCR confidence 67; vision model unavailable (no hosted vision model configured)"
  ],
  "sha256": "f7b75ec77f3a8422e10c8362e64a55bb7d4fa37171e02a3bddaca6713ee2481e",
  "kind": "pdf",
- "extractor_version": "4",
+ "extractor_version": "5",
  "name": "Circular_LS-CL-2026-33_scanned.pdf"
 }

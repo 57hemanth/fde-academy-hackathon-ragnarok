@@ -23,7 +23,7 @@ import re
 import zipfile
 from pathlib import Path
 
-EXTRACTOR_VERSION = "4"
+EXTRACTOR_VERSION = "5"
 # OCR confidence bands: trust OCR at or above OCR_TRUST; send OCR_FLOOR..OCR_TRUST to a vision model;
 # below OCR_FLOOR the page is recorded as unreadable and never sent to a model to guess (manual 2.8).
 OCR_TRUST = float(os.environ.get("OCR_TRUST", 90))
@@ -348,6 +348,47 @@ def _damaged_pdf(path: Path, why: str) -> dict:
     return {"pages": [], "meta": {"damaged": True, "status_hint": "unreadable"}, "warnings": [why]}
 
 
+def vote_numbers(img) -> list[str]:
+    """Re-read every line that contains digits with several OCR variants (2 scales x 3 thresholds x 2 layouts) and keep,
+    for each line, the number most readings agree on (at least 4 votes). Handwritten figures are often misread by a single
+    pass ('1,62,400' read as '1,062,400'); a majority over variants is far more stable. Returns corrected lines."""
+    import pytesseract
+    from collections import Counter
+    from PIL import ImageOps
+    d = pytesseract.image_to_data(img, output_type=pytesseract.Output.DICT, config="--psm 6")
+    lines = {}
+    for i, w in enumerate(d["text"]):
+        if not w.strip():
+            continue
+        key = (d["block_num"][i], d["par_num"][i], d["line_num"][i])
+        x, y, wd, ht = d["left"][i], d["top"][i], d["width"][i], d["height"][i]
+        a = lines.setdefault(key, [x, y, x + wd, y + ht, []])
+        a[0], a[1], a[2], a[3] = min(a[0], x), min(a[1], y), max(a[2], x + wd), max(a[3], y + ht)
+        a[4].append(w)
+    out = []
+    for (x0, y0, x1, y1, words) in lines.values():
+        text = " ".join(words)
+        if not re.search(r"\d", text):
+            continue
+        crop = img.crop((0, max(0, y0 - 20), img.width, y1 + 25))
+        votes = Counter()
+        for scale in (2, 3):
+            g = ImageOps.grayscale(crop)
+            g = g.resize((g.width * scale, g.height * scale))
+            for thr in (None, 140, 170):
+                gg = g if thr is None else g.point(lambda v, t=thr: 255 if v > t else 0)
+                for psm in (7, 13):
+                    t = pytesseract.image_to_string(gg, config=f"--psm {psm}")
+                    for n in re.findall(r"\d[\d.,]{3,}\d", t):
+                        votes[re.sub(r"[.,]", "", n)] += 1
+        if votes:
+            best, n = votes.most_common(1)[0]
+            if n >= 4:
+                label = re.sub(r"[^A-Za-z /()]+", " ", text).strip().split("  ")[0][:30]
+                out.append(f"{label}: {int(best):,} ({n} of 12 readings agree)".replace(",", ","))
+    return out
+
+
 def extract_image(path: Path) -> dict:
     from PIL import Image
     img = Image.open(path)
@@ -360,6 +401,12 @@ def extract_image(path: Path) -> dict:
     if o_conf < OCR_FLOOR:
         return {"pages": pages, "meta": meta | {"status_hint": "unreadable"}, "warnings": ["OCR confidence below floor"]}
     v_text, v_model = vision_transcribe(img)
+    if not v_text:
+        voted = vote_numbers(img)
+        if voted:
+            pages[0]["text"] = ("[Figures re-read by OCR voting; use these over the raw reading below]\n" + "\n".join(voted)
+                                + "\n[Raw OCR of the page]\n" + pages[0]["text"])
+            pages[0]["method"] += " + OCR voting"
     if v_text:
         # The vision model reads handwriting and strike-throughs that OCR cannot; it becomes the primary text,
         # and the OCR text is kept as a cross-check.

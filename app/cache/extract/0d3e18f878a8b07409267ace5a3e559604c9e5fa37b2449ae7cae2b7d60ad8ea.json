@@ -10,9 +10,11 @@
  "meta": {
   "duration_s": 79.6
  },
- "warnings": [],
+ "warnings": [
+  "kept reading from extractor version 4"
+ ],
  "sha256": "0d3e18f878a8b07409267ace5a3e559604c9e5fa37b2449ae7cae2b7d60ad8ea",
  "kind": "audio",
- "extractor_version": "4",
+ "extractor_version": "5",
  "name": "helpline_recording_0412.wav"
 }
