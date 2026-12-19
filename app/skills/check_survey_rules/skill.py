@@ -34,8 +34,8 @@ def run(t, ctx: Ctx, claim_no: str) -> dict:
         limit, limit_src = (int(m.group(1).replace(",", "")), s4.cite) if m else (None, None)
     for d in t.c.docs:
         if d.doc_type == "circular" and d.status == "in_force":
-            t = " ".join(d.text.split())
-            m = re.search(r"collision claim may be assessed on photographs when the garage estimate is up to ₹\s*([\d,]+)", t)
+            text = " ".join(d.text.split())
+            m = re.search(r"collision claim may be assessed on photographs when the garage estimate is up to ₹\s*([\d,]+)", text)
             if m and c["cause"] == "collision" and d.effective_from and d.effective_from <= ctx.today:
                 para = next((ch for ch in t.c.chunks if ch.doc_id == d.doc_id and "photographs" in ch.text), None)
                 limit, limit_src = int(m.group(1).replace(",", "")), (para.cite if para else d.file)
@@ -62,7 +62,7 @@ def run(t, ctx: Ctx, claim_no: str) -> dict:
     odo = None
     for d in files:
         if d.doc_type == "field_note":
-            line = re.search(r"(?i)odometer[^\n]*", d.text)
+            line = re.search(r"(?i)odometer[^\n]*readings agree[^\n]*", d.text) or re.search(r"(?i)odometer[^\n]*", d.text)
             if line:
                 nums = [int(x.replace(",", "")) for x in re.findall(r"(?<![~\d])(\d{1,3}(?:,\d{2,3})+|\d{4,7})(?![\d~])", line.group(0))]
                 struck = re.findall(r"~~([^~]+)~~", line.group(0))

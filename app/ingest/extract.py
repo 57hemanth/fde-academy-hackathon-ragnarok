@@ -23,7 +23,7 @@ import re
 import zipfile
 from pathlib import Path
 
-EXTRACTOR_VERSION = "5"
+EXTRACTOR_VERSION = "6"
 # OCR confidence bands: trust OCR at or above OCR_TRUST; send OCR_FLOOR..OCR_TRUST to a vision model;
 # below OCR_FLOOR the page is recorded as unreadable and never sent to a model to guess (manual 2.8).
 OCR_TRUST = float(os.environ.get("OCR_TRUST", 90))
@@ -404,8 +404,8 @@ def extract_image(path: Path) -> dict:
     if not v_text:
         voted = vote_numbers(img)
         if voted:
-            pages[0]["text"] = ("[Figures re-read by OCR voting; use these over the raw reading below]\n" + "\n".join(voted)
-                                + "\n[Raw OCR of the page]\n" + pages[0]["text"])
+            pages[0]["text"] += ("\n[Figures re-read by OCR voting; use these over the single reading above]\n"
+                                 + "\n".join(voted))
             pages[0]["method"] += " + OCR voting"
     if v_text:
         # The vision model reads handwriting and strike-throughs that OCR cannot; it becomes the primary text,

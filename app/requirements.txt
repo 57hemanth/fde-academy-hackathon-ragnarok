@@ -12,3 +12,4 @@ pytesseract
 python-docx
 openpyxl
 langgraph
+langgraph

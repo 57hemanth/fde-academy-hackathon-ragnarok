@@ -159,6 +159,16 @@ def registry_marks_the_traps():
 
 
 @test
+def media_evidence_reaches_the_skills():
+    """Handwriting (OCR voting), the chat screenshot and the scanned circular feed the deterministic skills."""
+    ex = AGENT.context("ST-003", "claims_executive")
+    r = T.check_survey_rules(ex, "CL-26-0002811")
+    assert r["odometer_km"] == 162400 and r["referral_before_assessment_required"], r
+    assert T.check_survey_rules(ex, "CL-26-0001886")["physical_survey_required"]
+    assert T.approval_authority(ex, "CL-26-0003895")["approver"] == "Claims Manager"  # scan wins over planted layer
+
+
+@test
 def calculator_matches_every_approved_claim():
     con = dbm.connect("claims_manager")
     rows = con.execute("SELECT claim_no, payable_amount FROM claims WHERE payable_amount IS NOT NULL").fetchall()

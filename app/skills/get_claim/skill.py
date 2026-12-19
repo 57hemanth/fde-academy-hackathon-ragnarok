@@ -49,7 +49,8 @@ def run(t, ctx: Ctx, claim_no: str) -> dict:
                           "readable": d.status != "unreadable",
                           "text": text[:1500] if d.status != "unreadable" else None,
                           "note": d.status_reason if d.status == "unreadable" else
-                                  ("handwritten: a struck-through figure has no effect; an initialled correction counts (manual 4.8)"
+                                  ("handwritten: a struck-through figure has no effect; an initialled correction counts (manual 4.8). Where figures "
+                                       "were re-read by OCR voting, use the voted figure"
                                    if d.doc_type == "field_note" else None)})
     for d in t.c.docs:  # the SIU file is listed only for managers
         if d.doc_type == "siu_summaries" and ctx.role == "claims_manager" and claim_no in d.text:

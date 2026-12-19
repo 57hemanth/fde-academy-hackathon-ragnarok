@@ -73,6 +73,6 @@
  "warnings": [],
  "sha256": "674c8fb8f03cb6d4c5910e3b8caedd5aa50abf2a129808699bf8c5d07e35d252",
  "kind": "xlsx",
- "extractor_version": "5",
+ "extractor_version": "6",
  "name": "06_Rate_Tables.xlsx"
 }

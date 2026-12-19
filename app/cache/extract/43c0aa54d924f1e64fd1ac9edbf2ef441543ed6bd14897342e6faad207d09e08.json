@@ -25,6 +25,6 @@
  ],
  "sha256": "43c0aa54d924f1e64fd1ac9edbf2ef441543ed6bd14897342e6faad207d09e08",
  "kind": "csv",
- "extractor_version": "5",
+ "extractor_version": "6",
  "name": "24_IT_Service_Desk_Export_Dec2026.csv"
 }

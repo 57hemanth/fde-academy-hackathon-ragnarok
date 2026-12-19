@@ -23,6 +23,6 @@
  "warnings": [],
  "sha256": "30f5f18d243c1c410b058a0466897bfc7e4d0cfbbbc6c7a1dc231a2f5cf8b009",
  "kind": "csv",
- "extractor_version": "5",
+ "extractor_version": "6",
  "name": "12_Approval_Emails.csv"
 }
