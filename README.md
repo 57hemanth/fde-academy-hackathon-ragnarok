@@ -85,6 +85,17 @@ cp app/.env.example app/.env        # paste a free OpenRouter key (and optionall
 python app/app.py                   # console at http://localhost:8000, API at http://localhost:8000/ask
 ```
 
+Check every scenario and the release gate:
+
+```bash
+python tools/runner.py --url http://127.0.0.1:8000/ask --questions scenarios/questions.jsonl --out answers.jsonl
+python tools/score.py --scorecard SCORECARD.md
+python eval/gate.py                 # guardrails + calculator + retrieval + answer arena; exits non-zero on any failure
+```
+
+On a python.org build of Python for macOS, `runner.py` may fail with `CERTIFICATE_VERIFY_FAILED` against an https URL;
+run `export SSL_CERT_FILE=$(python -m certifi)` first.
+
 Tesseract is needed only for files that are not already in `app/cache/` (`brew install tesseract` or
 `apt-get install tesseract-ocr`; the Dockerfile installs it).
 
