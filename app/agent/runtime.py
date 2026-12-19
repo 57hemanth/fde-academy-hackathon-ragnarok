@@ -286,6 +286,17 @@ class Agent:
                 return
         m = CLAIM_RX.search(question)
         args = {"query": query} | ({"claim_no": f"CL-26-{m.group(1)}"} if m else {})
+        sd = re.search(r"(?i)\b(?:start(?:s|ed|ing)?|began|begins|commenc\w*|from)\b[^.?]{0,25}?"
+                       r"(\d{1,2} [A-Za-z]+ \d{4}|(?:January|February|March|April|May|June|July|August|September|October|"
+                       r"November|December) \d{4}|today)", question)
+        if sd and not m:
+            # A stated policy start date decides the wording (clause A2) and makes later approved rules eligible.
+            val = sd.group(1)
+            if val.lower() == "today":
+                val = f"{ctx.today:%d %B %Y}"
+            elif re.match(r"[A-Za-z]", val):
+                val = "1 " + val
+            args["policy_start"] = val
         t = time.time()
         res = self.tools.call("search_policy_documents", args, ctx)
         content = json.dumps(res, ensure_ascii=False, default=str)[:6000]
