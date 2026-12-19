@@ -58,7 +58,7 @@ export default function Login() {
           <Logo />
         </Link>
         <div className="max-w-md">
-          <h2 className="font-display text-[44px] leading-[1.05]">Claims answers from the clause that decides it.</h2>
+          <h2 className="font-display text-[36px] leading-[1.1]">Claims answers from the clause that decides it.</h2>
           <ul className="mt-8 space-y-4">
             {TRUST.map((t) => (
               <li key={t} className="flex gap-3 text-[15px] text-ink-2">

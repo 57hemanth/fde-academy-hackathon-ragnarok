@@ -54,7 +54,7 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 
 function H2({ id, children, className = "" }: { id?: string; children: React.ReactNode; className?: string }) {
   return (
-    <h2 id={id} className={`font-display lp-balance text-[40px] leading-[1.02] text-ink sm:text-[52px] ${className}`}>
+    <h2 id={id} className={`font-display lp-balance text-[32px] leading-[1.08] text-ink sm:text-[42px] ${className}`}>
       {children}
     </h2>
   );
@@ -117,7 +117,7 @@ export default function Landing() {
                 <Eyebrow>LaneSure motor claims desk</Eyebrow>
               </Reveal>
               <Reveal delay={0.05}>
-                <h1 id="hero-title" className="font-display lp-balance mt-5 text-[50px] leading-[0.98] sm:text-[68px] lg:text-[clamp(60px,5.5vw,80px)]">
+                <h1 id="hero-title" className="font-display lp-balance mt-5 text-[38px] leading-[1.04] sm:text-[52px] lg:text-[clamp(48px,4.4vw,64px)]">
                   The clause that decides the claim, <span className="text-accent-fg">and the amount it allows.</span>
                 </h1>
               </Reveal>
@@ -321,7 +321,7 @@ export default function Landing() {
               ].map(([n, tail, label], i) => (
                 <Reveal key={i} delay={i * 0.06} className="border-t border-ink/80 pt-5">
                   <dt className="text-[14px] text-ink-2">{label}</dt>
-                  <dd className="font-display mt-3 text-[64px] leading-none tracking-[-0.02em] text-ink sm:text-[76px]">
+                  <dd className="font-display mt-3 text-[52px] leading-none text-ink sm:text-[60px]">
                     {n}
                     <span className="text-ink-3">{tail}</span>
                   </dd>
@@ -370,7 +370,7 @@ export default function Landing() {
           <div className="mx-auto flex max-w-[1240px] flex-col items-start gap-8 px-4 py-24 sm:px-6 lg:flex-row lg:items-end lg:justify-between lg:py-32">
             <Reveal>
               <SwingMark />
-              <h2 id="cta-title" className="font-display lp-balance mt-8 max-w-[16ch] text-[48px] leading-[1] sm:text-[64px]">
+              <h2 id="cta-title" className="font-display lp-balance mt-8 max-w-[18ch] text-[38px] leading-[1.05] sm:text-[50px]">
                 Ask the desk a hard one.
               </h2>
               <p className="mt-5 max-w-[32rem] text-[17px] leading-[1.6] text-ink-2">

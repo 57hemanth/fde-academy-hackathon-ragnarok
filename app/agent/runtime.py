@@ -73,7 +73,8 @@ Finish by calling final_answer exactly once:
 FINAL = {"type": "function", "function": {
     "name": "final_answer", "description": "Return the final reply. Call exactly once, at the end.",
     "parameters": {"type": "object", "properties": {
-        "answer": {"type": "string"}, "value": {"type": ["string", "number", "null"]},
+        "answer": {"type": "string"},
+        "value": {"type": "string", "description": "the short answer as text, e.g. 35970, yes, 48 hours; empty if none"},
         "sources": {"type": "array", "items": {"type": "string"}}, "refused": {"type": "boolean"},
         "next_steps": {"type": "array", "items": {"type": "string"}}},
         "required": ["answer", "value", "sources", "refused"]}}}
