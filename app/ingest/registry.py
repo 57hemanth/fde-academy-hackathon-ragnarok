@@ -119,6 +119,8 @@ def describe(ex: dict, vocab: set[str]) -> Doc:
     d = Doc(doc_id=re.sub(r"[^A-Za-z0-9]+", "_", rel).strip("_"), file=ex["name"], rel=rel, kind=ex["kind"],
             modality=_modality(ex), doc_type="other", title=(text.strip().splitlines() or [ex["name"]])[0][:160],
             text=text, pages=ex["pages"], meta=ex.get("meta", {}))
+    if ex["kind"] in ("xlsx", "csv", "audio", "image"):  # their first line is data, not a title
+        d.title = re.sub(r"^\d+_|\.\w+$", "", ex["name"]).replace("_", " ")
     d.claim_nos = sorted({f"CL-26-{m}" for m in CLAIM_ID.findall(text)})
     d.legibility = legibility(text, vocab)
 
