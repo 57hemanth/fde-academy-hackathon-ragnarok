@@ -85,16 +85,32 @@ class Retriever:
                 self.neighbors[e["dst"]].append({**e, "src": e["dst"], "dst": e["src"], "reverse": True})
 
     # ------------------------------------------------------------ dense
-    def _embed(self, texts: list[str]) -> np.ndarray:
-        if not EMBED_MODEL.endswith(":free"):
-            raise RuntimeError(f"embedding model {EMBED_MODEL} is not a free model; refusing to call it")
+    # Embedding providers, tried in order. Each has its OWN pre-built index (a query must be embedded by the same model
+    # as the chunks), cached on disk by model and corpus. At query time the first provider that is available and has an
+    # index is used; if none is, search runs on keywords + filters + the evidence graph.
+    @staticmethod
+    def _providers() -> list[tuple[str, str, str]]:
+        chain = os.environ.get("EMBED_CHAIN") or (
+            f"{EMBED_URL}|{EMBED_MODEL}|OPENROUTER_API_KEY,"
+            "https://generativelanguage.googleapis.com/v1beta/openai/|gemini-embedding-001|GEMINI_API_KEY")
+        out = []
+        for item in chain.split(","):
+            if item.count("|") == 2:
+                url, model, key_env = item.split("|")
+                free = model.endswith(":free") or "generativelanguage.googleapis.com" in url
+                if free and os.environ.get(key_env):
+                    out.append((url, model, key_env))
+        return out
+
+    def _embed(self, texts: list[str], provider=None) -> np.ndarray:
+        url, model, key_env = provider or self._providers()[0]
         from openai import OpenAI
-        client = OpenAI(base_url=EMBED_URL, api_key=os.environ.get("OPENROUTER_API_KEY", ""), timeout=60)
+        client = OpenAI(base_url=url, api_key=os.environ.get(key_env, ""), timeout=60, max_retries=0)
         out = []
         for i in range(0, len(texts), 64):
             for attempt in range(3):
                 try:
-                    r = client.embeddings.create(model=EMBED_MODEL, input=texts[i:i + 64])
+                    r = client.embeddings.create(model=model, input=texts[i:i + 64])
                     out += [d.embedding for d in sorted(r.data, key=lambda d: d.index)]
                     break
                 except Exception:
@@ -106,39 +122,50 @@ class Retriever:
         return v / (np.linalg.norm(v, axis=1, keepdims=True) + 1e-9)
 
     def _embed_all(self) -> np.ndarray | None:
+        """Build or load one index per available embedding provider. Returns the first one (for callers that only
+        need to know dense search exists)."""
         texts = [f"{ch.header}\n{ch.text}"[:2000] for ch in self.chunks]
-        key = hashlib.sha256((EMBED_MODEL + "\x00".join(texts)).encode()).hexdigest()[:16]
-        f = CACHE / f"{key}.npy"
-        if f.exists():
-            return np.load(f)
-        try:
-            vecs = self._embed(texts)
-        except Exception as e:  # dense search is an improvement, never a dependency
-            print(f"dense index unavailable: {type(e).__name__}: {e}")
-            return None
-        CACHE.mkdir(parents=True, exist_ok=True)
-        np.save(f, vecs)
-        return vecs
+        self.indexes = {}
+        for prov in self._providers():
+            url, model, _ = prov
+            key = hashlib.sha256((model + "\x00".join(texts)).encode()).hexdigest()[:16]
+            f = CACHE / f"{key}.npy"
+            if f.exists():
+                self.indexes[prov] = np.load(f)
+                continue
+            try:
+                vecs = self._embed(texts, prov)
+            except Exception as e:  # a provider without an index is simply skipped at query time
+                print(f"dense index for {model} unavailable: {type(e).__name__}")
+                continue
+            CACHE.mkdir(parents=True, exist_ok=True)
+            np.save(f, vecs)
+            self.indexes[prov] = vecs
+        return next(iter(self.indexes.values()), None)
 
     def _dense_scores(self, query: str) -> np.ndarray | None:
-        if self.vectors is None:
+        if not getattr(self, "indexes", None):
             return None
         if not hasattr(self, "_qcache"):
             self._qcache = {}
         from app.core import breaker
-        if query not in self._qcache:
-            if not breaker.available(EMBED_URL, EMBED_MODEL):
-                return None                       # provider resting: keyword search + filters + graph only
-            try:
-                from openai import OpenAI
-                client = OpenAI(base_url=EMBED_URL, api_key=os.environ.get("OPENROUTER_API_KEY", ""), timeout=6, max_retries=0)
-                v = np.array(client.embeddings.create(model=EMBED_MODEL, input=[query]).data[0].embedding, dtype=np.float32)
-                self._qcache[query] = v / (np.linalg.norm(v) + 1e-9)
-            except Exception as e:  # degrade to keyword search for this query
-                breaker.record_failure(EMBED_URL, EMBED_MODEL, e)
-                print(f"query embedding failed: {type(e).__name__}")
-                return None
-        return self.vectors @ self._qcache[query]
+        from openai import OpenAI
+        for prov, vecs in self.indexes.items():
+            url, model, key_env = prov
+            ck = (model, query)
+            if ck not in self._qcache:
+                if not breaker.available(url, model):
+                    continue                       # provider resting: try the next one
+                try:
+                    client = OpenAI(base_url=url, api_key=os.environ.get(key_env, ""), timeout=6, max_retries=0)
+                    v = np.array(client.embeddings.create(model=model, input=[query]).data[0].embedding, dtype=np.float32)
+                    self._qcache[ck] = v / (np.linalg.norm(v) + 1e-9)
+                except Exception as e:
+                    breaker.record_failure(url, model, e)
+                    continue
+            self.last_embed_model = model
+            return vecs @ self._qcache[ck]
+        return None                                # no provider: keyword search + filters + graph only
 
     # ------------------------------------------------------------ filters
     def allowed(self, i: int, role: str, version: str | None, history: bool, owned: set | None = None) -> tuple[bool, str]:
