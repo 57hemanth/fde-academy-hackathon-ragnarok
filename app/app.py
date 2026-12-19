@@ -74,7 +74,8 @@ def trace(trace_id: str, judge: bool = False):
 
 @app.get("/health")
 def health():
-    return {"ok": True, "documents": len(CORPUS.docs), "chunks": len(CORPUS.chunks),
+    from app.core import breaker
+    return {"ok": True, "documents": len(CORPUS.docs), "chunks": len(CORPUS.chunks), "providers_resting": breaker.status(),
             "unreadable": [d.file for d in CORPUS.docs if d.status == "unreadable"]}
 
 

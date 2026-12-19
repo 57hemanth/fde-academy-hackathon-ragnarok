@@ -125,10 +125,17 @@ class Retriever:
             return None
         if not hasattr(self, "_qcache"):
             self._qcache = {}
+        from app.core import breaker
         if query not in self._qcache:
+            if not breaker.available(EMBED_URL, EMBED_MODEL):
+                return None                       # provider resting: keyword search + filters + graph only
             try:
-                self._qcache[query] = self._embed([query])[0]
+                from openai import OpenAI
+                client = OpenAI(base_url=EMBED_URL, api_key=os.environ.get("OPENROUTER_API_KEY", ""), timeout=6, max_retries=0)
+                v = np.array(client.embeddings.create(model=EMBED_MODEL, input=[query]).data[0].embedding, dtype=np.float32)
+                self._qcache[query] = v / (np.linalg.norm(v) + 1e-9)
             except Exception as e:  # degrade to keyword search for this query
+                breaker.record_failure(EMBED_URL, EMBED_MODEL, e)
                 print(f"query embedding failed: {type(e).__name__}")
                 return None
         return self.vectors @ self._qcache[query]

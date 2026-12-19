@@ -77,15 +77,17 @@ def complete(models, messages, max_tokens=1200, exclude_family: str | None = Non
         if exclude_family and exclude_family in model:
             continue
         key = os.environ.get(key_env, "")
-        if not key:
+        from app.core import breaker
+        if not key or not breaker.available(base, model):
             continue
         try:
-            out = OpenAI(base_url=base, api_key=key, timeout=25).chat.completions.create(
+            out = OpenAI(base_url=base, api_key=key, timeout=25, max_retries=0).chat.completions.create(
                 model=model, messages=messages, temperature=0, max_tokens=max(max_tokens, 1200))
             text = out.choices[0].message.content
             if text and text.strip():
                 return text.strip(), model
-        except Exception:
+        except Exception as e:
+            breaker.record_failure(base, model, e)
             continue
     return None, None
 

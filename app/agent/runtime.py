@@ -24,6 +24,7 @@ from datetime import date
 from app.skills.common import Ctx, mask_text
 from app.skills.registry import Tools
 from app.agent import extras
+from app.core import breaker
 
 MAX_STEPS = int(os.environ.get("AGENT_MAX_STEPS", 7))
 TIME_BUDGET = float(os.environ.get("AGENT_TIME_BUDGET_S", 30))  # per specialist; the whole answer stays under 60 s
@@ -90,7 +91,8 @@ class Agent:
         self.c, self.connect = corpus, connect
         # Free models only: OpenRouter IDs must end in ":free"; Groq's free plan serves its models at no cost.
         # Anything else in the chain is dropped, so a paid model can never be called by accident.
-        self.models = [m for m in models if m[1].endswith(":free") or "api.groq.com" in m[0]]
+        self.models = [m for m in models if m[1].endswith(":free") or "api.groq.com" in m[0]
+                       or "generativelanguage.googleapis.com" in m[0]]
         if extras.FLAGS["LLM_RERANK"]:
             self.tools.reranker = lambda q, hits: extras.rerank(self.models, q, hits)
         self.memory: dict[str, list] = {}
@@ -150,12 +152,12 @@ class Agent:
         from openai import OpenAI
         for base, model, key_env in self.models:
             key = os.environ.get(key_env, "") if key_env != "NONE" else "none"
-            if not key:
+            if not key or not breaker.available(base, model):
                 continue
-            for attempt in range(2):
+            for attempt in range(1):
                 t = time.time()
                 try:
-                    client = OpenAI(base_url=base, api_key=key, timeout=40)
+                    client = OpenAI(base_url=base, api_key=key, timeout=30, max_retries=0)
                     out = client.chat.completions.create(model=model, messages=messages, tools=tools, temperature=0,
                                                          max_tokens=1500)
                     msg = out.choices[0].message
@@ -167,11 +169,9 @@ class Agent:
                     return msg, model
                 except Exception as e:
                     code = getattr(e, "status_code", None)
+                    breaker.record_failure(base, model, e)
                     trace["steps"].append({"type": "llm", "name": model, "ms": int((time.time() - t) * 1000),
                                            "summary": f"failed: {type(e).__name__} {code or ''}".strip()})
-                    if code == 429 and attempt == 0:
-                        time.sleep(2)
-                        continue
                     break
         return None, None
 
