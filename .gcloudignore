@@ -3,3 +3,10 @@
 #!include:.gitignore
 screenshots/
 hackathon/
+
+# Web source build artefacts (the built console is in app/static)
+web/node_modules/
+web/.next/
+web/out/
+logs/
+answers*.jsonl

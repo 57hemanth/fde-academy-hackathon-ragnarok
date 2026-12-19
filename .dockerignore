@@ -5,3 +5,9 @@ venv
 .venv
 screenshots
 hackathon
+
+web/node_modules
+web/.next
+web/out
+logs
+.venv
