@@ -63,7 +63,13 @@ it plans; the documents specialist's first search uses the rewritten query). **L
 `LLM_RERANK`: it is the only configuration with every deciding clause in the top 5, but about 40 s per query on free
 models would break the 60 s answer limit. With a fast hosted cross-encoder it is the first thing we would turn on.
 
-**By source type (shipped configuration):**
+_The table above was measured before the final OCR fixes (image OCR over a planted text layer, table OCR, OCR voting
+for handwriting), which changed 3 documents' text. On the final corpus the shipped configuration scores **recall@1 0.577,
+recall@5 0.962, MRR 0.713, 2 stale citations** (`python eval/gate.py`, logged in `eval/history.jsonl`); the misses are
+the labour-rate sheet (R40) and the bulletin correction for garage G-220 (R45), both still answered correctly by the
+garage and labour skills._
+
+**By source type (shipped configuration, before the final OCR fixes):**
 
 | Segment | n | recall@1 | recall@5 |
 |---|---|---|---|
