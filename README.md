@@ -16,7 +16,7 @@ names the clause that decides each answer, and declines what the person asking m
 | | |
 |---|---|
 | Live assistant | https://compass-969690481662.asia-south1.run.app/ask · product site https://compass-969690481662.asia-south1.run.app · claims desk https://compass-969690481662.asia-south1.run.app/app/ · API docs https://compass-969690481662.asia-south1.run.app/docs |
-| Video walkthrough | _Link added after recording_ |
+| Video walkthrough | https://youtu.be/jTenbYgXBOM |
 | Team | Hemanth ([@57hemanth](https://github.com/57hemanth)) |
 
 ## What it does
