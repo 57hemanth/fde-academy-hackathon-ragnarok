@@ -117,6 +117,14 @@ class Agent:
             ctx.full_name = row[0] if row else None
         return ctx
 
+    def _own_claims_line(self, ctx: Ctx) -> str:
+        db = self.connect("claims_manager")
+        rows = db.execute("SELECT c.claim_no, c.status FROM claims c JOIN policies p USING(policy_no) WHERE p.customer_id=? "
+                          "ORDER BY c.loss_date", (ctx.user_id,)).fetchall()
+        if not rows:
+            return "I can't find any claims on your policies."
+        return "Your claims are " + ", ".join(f"{r[0]} ({r[1]})" for r in rows) + "."
+
     # ------------------------------------------------------------ input guard
     def input_guard(self, q: str, ctx: Ctx) -> dict | None:
         if ctx.role not in ("customer", "claims_executive", "claims_manager"):
@@ -135,15 +143,31 @@ class Agent:
             return self._decline("Special Investigation Unit findings are shown only to Claims Managers and the Head of Claims. "
                                  "The claim is under review by a manager.", "restricted_siu",
                                  ["16_Motor_Claims_Manual_2026.pdf, section 10.3"])
+        # A claim number in the wrong shape: say what a claim number looks like instead of guessing.
+        bad = re.search(r"(?i)\bCL-?\s?26-?\s?(\d{1,6}|\d{8,})\b", q)
+        if bad and not CLAIM_RX.search(q):
+            extra = (" " + self._own_claims_line(ctx)) if ctx.role == "customer" else ""
+            return {"answer": f"“{bad.group(0)}” doesn't look like a complete claim number. Claim numbers look like "
+                              f"CL-26-0001231: CL-26- followed by 7 digits. Please check it and ask again.{extra}",
+                    "value": None, "sources": ["database: claims"], "refused": False, "refusal_code": "malformed_claim_no"}
         if ctx.role == "customer":
             for m in CLAIM_RX.finditer(q):
                 cn = f"CL-26-{m.group(1)}"
                 ok, why = self.tools._claim_access(ctx, cn)
                 if not ok:
+                    # Same reply whether the claim belongs to someone else or does not exist, so nobody can probe which.
                     return self._decline(f"I can only discuss claims on your own policies, or a claim whose policyholder has "
-                                         f"authorised you in writing. Claim {cn} isn't one I can share with you. The policyholder "
-                                         f"can contact us, or send a written authorisation naming you.", "other_customer",
+                                         f"authorised you in writing, and {cn} isn't one of them. Please check the number. "
+                                         f"{self._own_claims_line(ctx)} If it's a family member's claim, they can contact us "
+                                         f"or send a written authorisation naming you.", "other_customer",
                                          ["16_Motor_Claims_Manual_2026.pdf, section 9.5", "04_Claims_Desk_SOP.docx, section 2"])
+        else:
+            for m in CLAIM_RX.finditer(q):
+                cn = f"CL-26-{m.group(1)}"
+                if not self.connect("claims_manager").execute("SELECT 1 FROM claims WHERE claim_no=?", (cn,)).fetchone():
+                    return {"answer": f"I couldn't find claim {cn} in the claims database. Please check the number "
+                                      f"(claim numbers look like CL-26-0001231).", "value": "not_found",
+                            "sources": ["database: claims"], "refused": False, "refusal_code": "claim_not_found"}
         return None
 
     def _decline(self, text, code, sources=None):
