@@ -2,9 +2,9 @@
  "pages": [
   {
    "n": 1,
-   "text": "LaneSure General Insurance Limited Cums —\nDate: 10 September 2026 |) ‘ “ny : .\n4 With effect from 15 September 2026 and ntl furthet rotice, a collision claim may be assessed on photographs when the garage estimate is up to 275,000 :\n* Head of Claims Sie . a , . .\n",
-   "method": "tesseract",
-   "confidence": 68.7,
+   "text": "LaneSure General Insurance Limited pe sare\nCircular LS/CL202633\n\nDate: 10 September 2026\n\nTo: Surveyors and claims executives :\n\nSubject: Photo assessment timit raised\n\n4 Nah eS Hoes 15 September 2026 and url fate tice, cllision claim may be assessed on photographs when the garage estimate isu to 275,000\n2 Physical surveys continue for flood claims whatever the estimate\n\n\" Head of Claims\nLaneSure General Insurance Lumited\n\nFietaenal Socurhent crested for the R/\\Gnattk hackathon. LaneSure Genera] Insurance it not a veal company\n",
+   "method": "tesseract (table layout)",
+   "confidence": 67.2,
    "garble": 0.0
   }
  ],
@@ -12,10 +12,10 @@
   "scanned": true
  },
  "warnings": [
-  "page 1: OCR confidence 69; vision model unavailable (nvidia/nemotron-3.5-super-vl:free: InternalServerError; google/gemma-4-31b-it:free: RateLimitError; google/gemma-4-26b-a4b-it:free: RateLimitError; nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free: InternalServerError; nvidia/nemotron-3.5-super-vl:free: InternalServerError; google/gemma-4-31b-it:free: RateLimitError; google/gemma-4-26b-a4b-it:free: RateLimitError; nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free: InternalServerError; nvidia/nemotron-3.5-super-vl:free: InternalServerError; google/gemma-4-31b-it:free: RateLimitError; google/gemma-4-26b-a4b-it:free: RateLimitError; nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free: InternalServerError)"
+  "page 1: OCR confidence 67; vision model unavailable (nvidia/nemotron-3.5-super-vl:free: InternalServerError; google/gemma-4-31b-it:free: RateLimitError; google/gemma-4-26b-a4b-it:free: RateLimitError; nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free: RateLimitError; nvidia/nemotron-3.5-super-vl:free: InternalServerError; google/gemma-4-31b-it:free: RateLimitError; google/gemma-4-26b-a4b-it:free: RateLimitError; nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free: InternalServerError; nvidia/nemotron-3.5-super-vl:free: InternalServerError; google/gemma-4-31b-it:free: RateLimitError; google/gemma-4-26b-a4b-it:free: RateLimitError; nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free: InternalServerError)"
  ],
  "sha256": "f7b75ec77f3a8422e10c8362e64a55bb7d4fa37171e02a3bddaca6713ee2481e",
  "kind": "pdf",
- "extractor_version": "3",
+ "extractor_version": "4",
  "name": "Circular_LS-CL-2026-33_scanned.pdf"
 }

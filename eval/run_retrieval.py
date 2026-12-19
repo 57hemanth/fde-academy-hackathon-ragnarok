@@ -24,8 +24,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from app.corpus import Corpus  # noqa: E402
-from app.retrieve import Retriever  # noqa: E402
+from app.core.corpus import Corpus  # noqa: E402
+from app.retrieval import Retriever  # noqa: E402
 
 CONFIGS = {
     "1 BM25 only, no filters": dict(mode="bm25", graph=False, filters=False, prior=False),

@@ -15,8 +15,8 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import date
 
-from .ingest.registry import Doc, parse_date, all_dates, TODAY
-from .ingest.chunk import Chunk
+from app.ingest.registry import Doc, parse_date, all_dates, TODAY
+from app.ingest.chunk import Chunk
 
 
 def rupees(s: str) -> int | None:

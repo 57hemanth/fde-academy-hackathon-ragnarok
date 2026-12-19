@@ -4,17 +4,17 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from .ingest.extract import extract
-from .ingest.registry import build as build_registry
-from .ingest.chunk import chunk_doc
-from .knowledge import Knowledge
+from app.ingest.extract import extract
+from app.ingest.registry import build as build_registry
+from app.ingest.chunk import chunk_doc
+from app.knowledge import Knowledge
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def load_env() -> None:
     """Read app/.env if present. Variables already set in the environment win (the hidden test sets DATA_DIR)."""
-    env = Path(__file__).resolve().parent / ".env"
+    env = Path(__file__).resolve().parents[1] / ".env"
     if env.exists():
         for line in env.read_text(encoding="utf-8-sig").splitlines():
             k, eq, v = line.strip().partition("=")

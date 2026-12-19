@@ -23,7 +23,7 @@ import re
 import zipfile
 from pathlib import Path
 
-EXTRACTOR_VERSION = "3"
+EXTRACTOR_VERSION = "4"
 # OCR confidence bands: trust OCR at or above OCR_TRUST; send OCR_FLOOR..OCR_TRUST to a vision model;
 # below OCR_FLOOR the page is recorded as unreadable and never sent to a model to guess (manual 2.8).
 OCR_TRUST = float(os.environ.get("OCR_TRUST", 90))
@@ -93,12 +93,21 @@ def garble_score(text: str) -> float:
 
 # ---------------------------------------------------------------- OCR and vision
 
-def _tesseract(img) -> tuple[str, float]:
+RUPEE_MISREAD = re.compile(r"\b(up to|upto|above|below|exceeds?|exceeding|of|is|Rs\.?)\s+[27%z₹]\s?((?:\d{1,2},)?\d{1,2},\d{3}|\d{2,3},\d{3})\b")
+
+
+def repair_rupee(text: str) -> str:
+    """Tesseract's English model has no rupee glyph and reads '₹' as 2, 7 or %: '₹75,000' becomes '275,000'.
+    After words that introduce an amount, a leading 2/7/% glued to an Indian-format amount is put back as '₹'."""
+    return RUPEE_MISREAD.sub(lambda m: f"{m.group(1)} ₹{m.group(2)}", text)
+
+
+def _tesseract(img, psm: int = 6) -> tuple[str, float]:
     import pytesseract
-    data = pytesseract.image_to_data(img, output_type=pytesseract.Output.DICT, config="--psm 6")
+    data = pytesseract.image_to_data(img, output_type=pytesseract.Output.DICT, config=f"--psm {psm}")
     confs = [float(c) for c, w in zip(data["conf"], data["text"]) if w.strip() and float(c) >= 0]
-    text = pytesseract.image_to_string(img, config="--psm 6")
-    return text, (sum(confs) / len(confs) if confs else 0.0)
+    text = pytesseract.image_to_string(img, config=f"--psm {psm}")
+    return repair_rupee(text), (sum(confs) / len(confs) if confs else 0.0)
 
 
 def ocr_image(img) -> tuple[str, float, str]:
@@ -115,14 +124,18 @@ def ocr_image(img) -> tuple[str, float, str]:
     }
     best = ("", -1.0, "")
     for name, im in variants.items():
-        text, conf = _tesseract(im)
+        text, conf = _tesseract(im, 6)  # one text block: keeps sentences whole
         if conf > best[1]:
-            best = (text, conf, name)
+            best = (text, conf, f"{name}")
+    # Tables are read better column by column (psm 4); use that reading only when it recovers clearly more text.
+    t4, c4 = _tesseract(grey, 4)
+    if len(t4.strip()) > 1.3 * len(best[0].strip()) and c4 >= OCR_FLOOR:
+        best = (t4, c4, "tesseract (table layout)")
     return best
 
 
 def _llm_env():
-    env = Path(__file__).resolve().parent.parent / ".env"
+    env = Path(__file__).resolve().parents[1] / ".env"
     if env.exists():
         for line in env.read_text(encoding="utf-8-sig").splitlines():
             k, eq, v = line.strip().partition("=")
@@ -222,7 +235,23 @@ def extract_pdf(path: Path) -> dict:
             text = ""
         layer_ok = len(text.strip()) >= 80 and garble_score(text) < 0.02
         if layer_ok:
-            pages.append({"n": i + 1, "text": text, "method": "text-layer", "confidence": 100.0})
+            page = {"n": i + 1, "text": text, "method": "text-layer", "confidence": 100.0}
+            img_text, img_conf, scan_like = _page_images_text(reader.pages[i])
+            if img_text and scan_like:
+                # The page is a scan with a text layer laid over it. The layer is someone's earlier OCR: when its amounts
+                # disagree with a confident reading of the image, the image wins.
+                a_layer, a_img = _amounts(text), _amounts(img_text)
+                if img_conf >= OCR_TRUST and a_img and a_layer != a_img:
+                    page = {"n": i + 1, "text": img_text, "method": "image OCR (text layer disagreed)", "confidence": round(img_conf, 1)}
+                    warnings.append(f"page {i + 1}: embedded text layer amounts {sorted(a_layer)} disagree with the scanned "
+                                    f"image {sorted(a_img)}; the image is used")
+                    meta["text_layer_rejected"] = True
+            elif img_text and img_conf >= OCR_FLOOR:
+                new = [l for l in img_text.splitlines() if l.strip() and _norm(l) not in _norm(text)]
+                if new:
+                    page["text"] = text + "\n[Text read from an image on this page]\n" + "\n".join(new)
+                    page["method"] = "text-layer + image OCR"
+            pages.append(page)
             continue
         # No usable text layer: render and OCR. If a garbled layer exists, keep whichever reads better.
         img = render_pdf_page(path, i)
@@ -251,6 +280,38 @@ def extract_pdf(path: Path) -> dict:
             pages.append({"n": i + 1, "text": o_text, "method": o_method, "confidence": round(o_conf, 1),
                           "garble": round(garble_score(o_text), 3)})
     return {"pages": pages, "meta": meta, "warnings": warnings}
+
+
+def _norm(s: str) -> str:
+    return re.sub(r"\W", "", s.lower())
+
+
+def _amounts(text: str) -> set[int]:
+    return {int(x.replace(",", "")) for x in re.findall(r"(?:₹|Rs\.?\s?)\s*([\d,]{4,})", text)}
+
+
+def _page_images_text(page) -> tuple[str, float, bool]:
+    """OCR the images embedded in a PDF page. Returns (text, confidence, whether the image is a scan of the whole page)."""
+    from PIL import Image
+    try:
+        imgs = list(page.images)
+    except Exception:
+        return "", 0.0, False
+    texts, confs, scan_like = [], [], False
+    for im in imgs:
+        try:
+            pil = Image.open(io.BytesIO(im.data))
+        except Exception:
+            continue
+        if pil.width < 300 or pil.height < 150:
+            continue
+        t, c, _ = ocr_image(pil)
+        if t.strip():
+            texts.append(t)
+            confs.append(c)
+            w = float(page.mediabox.width)
+            scan_like = scan_like or pil.width >= 2 * w * 0.8  # roughly a full-page image at scanning resolution
+    return "\n".join(texts), (min(confs) if confs else 0.0), scan_like
 
 
 def render_pdf_page(path: Path, index: int, dpi: int = 300):
@@ -449,17 +510,26 @@ def scrub_credentials(text: str) -> tuple[str, int]:
 def extract(path: Path, root: Path, use_cache: bool = True) -> dict:
     digest = sha256_of(path)
     cache_file = CACHE_DIR / f"{digest}.json"
+    previous = None
     if use_cache and cache_file.exists():
         cached = json.loads(cache_file.read_text(encoding="utf-8"))
         if cached.get("extractor_version") == EXTRACTOR_VERSION:
             cached.update(path=str(path), rel=str(path.relative_to(root)), cache="hit")
             return cached
+        previous = cached
     kind = sniff(path)
     try:
         out = EXTRACTORS.get(kind, extract_text)(path)
     except Exception as e:  # one bad file must never stop ingestion
         out = {"pages": [], "meta": {"status_hint": "unreadable"}, "warnings": [f"extractor failed: {type(e).__name__}: {e}"]}
     out.update(sha256=digest, kind=kind, extractor_version=EXTRACTOR_VERSION, name=path.name)
+    if previous and not any((pg.get("text") or "").strip() for pg in out["pages"]) and \
+            any((pg.get("text") or "").strip() for pg in previous.get("pages", [])):
+        # The new reading produced nothing (for example the transcriber is not installed here) but an earlier reading
+        # of the same bytes did: keep the earlier reading rather than lose it.
+        previous["warnings"] = previous.get("warnings", []) + [f"kept reading from extractor version {previous.get('extractor_version')}"]
+        previous["extractor_version"] = EXTRACTOR_VERSION
+        out = previous
     removed = 0
     for pg in out["pages"]:
         pg["text"], n = scrub_credentials(pg.get("text") or "")

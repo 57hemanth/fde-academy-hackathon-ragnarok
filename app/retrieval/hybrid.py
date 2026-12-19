@@ -25,9 +25,9 @@ from pathlib import Path
 import numpy as np
 from rank_bm25 import BM25Okapi
 
-from .corpus import Corpus
+from app.core.corpus import Corpus
 
-CACHE = Path(__file__).resolve().parent / "cache" / "embeddings"
+CACHE = Path(__file__).resolve().parents[1] / "cache" / "embeddings"
 # Dense embeddings come from a free hosted model (no model runs locally). Only ':free' model IDs are accepted, so the
 # account's credit is never spent. If the API is unavailable, search runs on BM25 + filters + graph and says so.
 EMBED_MODEL = os.environ.get("EMBED_MODEL", "nvidia/nemotron-3.5-embed-1b:free")

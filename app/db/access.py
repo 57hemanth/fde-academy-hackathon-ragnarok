@@ -12,7 +12,7 @@ import re
 import sqlite3
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 READ_OPS = {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION}
 TABLES = ["customers", "policies", "claims", "claim_items", "surveys", "payments", "garages", "staff", "grievances"]
 

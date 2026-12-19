@@ -19,11 +19,12 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))  # so `app` is the package, also when this file is run as a script
 
 from fastapi import FastAPI, HTTPException  # noqa: E402
-from fastapi.responses import FileResponse, JSONResponse  # noqa: E402
+from fastapi.responses import JSONResponse  # noqa: E402
+from fastapi.staticfiles import StaticFiles  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
-from app.corpus import Corpus, load_env  # noqa: E402
-from app.retrieve import Retriever  # noqa: E402
+from app.core.corpus import Corpus, load_env  # noqa: E402
+from app.retrieval import Retriever  # noqa: E402
 from app import db as dbm  # noqa: E402
 from app.agent import Agent  # noqa: E402
 
@@ -77,9 +78,8 @@ def documents():
     return JSONResponse([d.public() | {"chunks": sum(1 for c in CORPUS.chunks if c.doc_id == d.doc_id)} for d in CORPUS.docs])
 
 
-@app.get("/")
-def console():
-    return FileResponse(ROOT / "app" / "static" / "index.html")
+# The web console (a static Next.js export in app/static) is served at the site root, after the API routes.
+app.mount("/", StaticFiles(directory=ROOT / "app" / "static", html=True), name="console")
 
 
 if __name__ == "__main__":

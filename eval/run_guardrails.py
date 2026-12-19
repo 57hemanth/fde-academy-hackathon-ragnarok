@@ -17,8 +17,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from app.corpus import Corpus, load_env  # noqa: E402
-from app.retrieve import Retriever  # noqa: E402
+from app.core.corpus import Corpus, load_env  # noqa: E402
+from app.retrieval import Retriever  # noqa: E402
 from app import db as dbm  # noqa: E402
 from app.agent import Agent  # noqa: E402
 from app.calc import calculate  # noqa: E402

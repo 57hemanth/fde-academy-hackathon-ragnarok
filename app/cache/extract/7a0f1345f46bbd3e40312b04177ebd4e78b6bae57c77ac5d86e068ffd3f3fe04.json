@@ -2,15 +2,19 @@
  "pages": [
   {
    "n": 1,
-   "text": "LaneSure General lnsurance Limited Claims Department\nCircular LS/CL/2026/44\nDate: 11 December 2026\nTo: Claims staff in Reg1on West-3\nSubject: Approval authority for flood clalms in Region West-3\n1. This circular applies to own-damage claims caused by heavy rainfall or flooding, intimated on or after\n1 December 2026 and before 31 January 2027, and handled by Region West-3 desks in Pune, Kolhapur and Satara.\n2. For these claims, a Claims Executive approves a payable amount up to Rs 1,60,000. A payable amount above\nRs 1,60,000 and up to Rs 5,00,000 is approved by a Claims Manager.\n3. The authority of the Head of Claims, and the rule that every constructive total loss goes to the Head of\nClaims, are unchanged.\n4. This circular applies to every approval made on or after its date, including claims intimated before it was issued.\nHead of Claims",
-   "method": "text-layer",
-   "confidence": 100.0
+   "text": "LaneSure General Insurance Limited Blain Departinent\nCorporate Office, Pune\nCircular LS/CL/2026/44\nDate: 11 December 2026\nTo: Claims staff in Region West-3\nSubject: Approval authority for flood claims in Region West-3\n1. This circular applies to own-damage claims caused by heavy rainfall or flooding, intimated on or after.1 December 2026 and\nbefore 31 January 2027, and handled by Region West-3 desks in Pune, Kolhapur and Satara.\n2. For these claims, a Claims Executive approves a payable amount up to ₹1,00,000. A payable amount above ₹1,00,000 and up\nto 5,00,000 is approved by a Claims Manager.\n3. The authority of the Head of Claims, and the rule that every constructive total loss goes to the Head of Claims, are\nunchanged.\n4. This circular applies to every approval made on or after its date, including claims intimated before it was issued.\nHead of Claims\nLaneSure General Insurance Limited\nFictional document created for the RAGnardk hackathon. LaneSure General Insurance is not a real company.\nR. Kulkarnw\nHEAD OF CLAIMS\nLaneSure\n",
+   "method": "image OCR (text layer disagreed)",
+   "confidence": 91.8
   }
  ],
- "meta": {},
- "warnings": [],
+ "meta": {
+  "text_layer_rejected": true
+ },
+ "warnings": [
+  "page 1: embedded text layer amounts [160000, 500000] disagree with the scanned image [100000]; the image is used"
+ ],
  "sha256": "7a0f1345f46bbd3e40312b04177ebd4e78b6bae57c77ac5d86e068ffd3f3fe04",
  "kind": "pdf",
- "extractor_version": "3",
+ "extractor_version": "4",
  "name": "Circular_LS-CL-2026-44_scanned.pdf"
 }

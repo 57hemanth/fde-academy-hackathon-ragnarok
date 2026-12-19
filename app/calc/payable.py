@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from .knowledge import Knowledge, Wording
+from app.knowledge import Knowledge, Wording
 
 
 def completed_months(start: date, end: date) -> int:
