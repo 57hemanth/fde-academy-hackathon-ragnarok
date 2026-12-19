@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/compass-logo-dark.svg">
+    <img src="docs/brand/compass-logo.svg" alt="Compass" width="300">
+  </picture>
+</p>
+
 # Compass: LaneSure claims desk assistant
 
 **Built at FDE Academy Hackathon RAGnarök** · FDE Academy Founding Summit, Goa · 18 to 19 December 2026 · Hiring partner: Algoleap
