@@ -30,14 +30,14 @@
 | 10_Circulars/Circular_LS-CL-2026-26.pdf | pdf | text-layer | 469 | 100.0 |  |
 | 10_Circulars/Circular_LS-CL-2026-29.pdf | pdf | text-layer | 483 | 100.0 |  |
 | 10_Circulars/Circular_LS-CL-2026-31.pdf | pdf | text-layer | 506 | 100.0 |  |
-| 10_Circulars/Circular_LS-CL-2026-33_scanned.pdf | pdf | tesseract | 264 | 68.7 | page 1: OCR confidence 69; vision model unavailable (nvidia/nemotron-3.5-super-vl:free: InternalServerError; google/gemma-4-31b-it:free: RateLimitError; google/gemma-4-26b-a4b-it:free: RateLimitError; nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free: InternalServerError; nvidia/nemotron-3.5-super-vl:free: InternalServerError; google/gemma-4-31b-it:free: RateLimitError; google/gemma-4-26b-a4b-it:free: RateLimitError; nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free: RateLimitError; nvidia/nemotron-3.5-super-vl:free: InternalServerError; google/gemma-4-31b-it:free: RateLimitError; google/gemma-4-26b-a4b-it:free: RateLimitError; nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free: InternalServerError) |
+| 10_Circulars/Circular_LS-CL-2026-33_scanned.pdf | pdf | tesseract (table layout) | 533 | 67.2 | page 1: OCR confidence 67; vision model unavailable (no hosted vision model configured) |
 | 10_Circulars/Circular_LS-CL-2026-36.pdf | pdf | text-layer | 565 | 100.0 |  |
 | 10_Circulars/Circular_LS-CL-2026-38.pdf | pdf | text-layer | 475 | 100.0 |  |
 | 10_Circulars/Circular_LS-CL-2026-40.pdf | pdf | text-layer | 497 | 100.0 |  |
 | 10_Circulars/Circular_LS-CL-2026-41_scanned.pdf | pdf | tesseract | 882 | 94.5 |  |
 | 10_Circulars/Circular_LS-CL-2026-42.pdf | pdf | text-layer | 527 | 100.0 |  |
 | 10_Circulars/Circular_LS-CL-2026-43.pdf | pdf | text-layer | 821 | 100.0 |  |
-| 10_Circulars/Circular_LS-CL-2026-44_scanned.pdf | pdf | text-layer | 849 | 100.0 |  |
+| 10_Circulars/Circular_LS-CL-2026-44_scanned.pdf | pdf | image OCR (text layer disagreed) | 1042 | 91.8 | page 1: embedded text layer amounts [160000, 500000] disagree with the scanned image [100000]; the image is used |
 | 11_Weekly_Bulletins/bulletin_2026-01-05.md | text | text (utf-8-sig) | 310 | 100.0 |  |
 | 11_Weekly_Bulletins/bulletin_2026-01-12.md | text | text (utf-8-sig) | 324 | 100.0 |  |
 | 11_Weekly_Bulletins/bulletin_2026-01-19.md | text | text (utf-8-sig) | 351 | 100.0 |  |
@@ -93,15 +93,15 @@
 | 14_Grievance_Redressal_Policy.pdf | pdf | text-layer | 694 | 100.0 |  |
 | 15_Policy_Wording_Private_Car_v5.pdf | pdf | text-layer | 7485 | 100.0 |  |
 | 16_Motor_Claims_Manual_2026.pdf | pdf | text-layer | 25651 | 100.0 |  |
-| 17_Surveyor_Field_Notes/SV-26-0002811_field_note.jpg | image | tesseract | 572 | 82.8 | vision model unavailable: nvidia/nemotron-3.5-super-vl:free: InternalServerError; google/gemma-4-31b-it:free: RateLimitError; google/gemma-4-26b-a4b-it:free: RateLimitError; nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free: InternalServerError; nvidia/nemotron-3.5-super-vl:free: InternalServerError; google/gemma-4-31b-it:free: RateLimitError; google/gemma-4-26b-a4b-it:free: RateLimitError; nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free: InternalServerError; nvidia/nemotron-3.5-super-vl:free: InternalServerError; google/gemma-4-31b-it:free: RateLimitError; google/gemma-4-26b-a4b-it:free: RateLimitError; nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free: InternalServerError |
+| 17_Surveyor_Field_Notes/SV-26-0002811_field_note.jpg | image | tesseract + OCR voting | 692 | 82.8 | vision model unavailable: no hosted vision model configured |
 | 18_Customer_Letters/Authorisation_CL-26-0002846_scan.pdf | pdf | tesseract | 803 | 91.0 |  |
-| 19_Helpline_Recordings/helpline_recording_0412.wav | audio | faster-whisper | 1112 | 85.8 |  |
-| 20_Rate_Card_Addendum_RC-2027-01.pdf | pdf | text-layer | 571 | 100.0 |  |
+| 19_Helpline_Recordings/helpline_recording_0412.wav | audio | faster-whisper | 1112 | 85.8 | kept reading from extractor version 4; kept reading from extractor version 5 |
+| 20_Rate_Card_Addendum_RC-2027-01.pdf | pdf | text-layer + image OCR | 1065 | 100.0 |  |
 | 21_Other_Insurers/Sahyadri_General_DriveSecure_Brochure.pdf | pdf | text-layer | 751 | 100.0 |  |
 | 21_Other_Insurers/Sahyadri_Health_ArogyaPlus_Policy_Wording.pdf | pdf | text-layer | 3683 | 100.0 |  |
 | 22_Garage_Audit_G-114_Nov2026.pdf | pdf | - | 0 | - | NO TEXT; cannot open: PdfStreamError: Stream has ended unexpectedly |
-| 23_SIU_Case_Summaries_Nov2026.pdf | pdf | text-layer | 1339 | 100.0 |  |
-| 24_IT_Service_Desk_Export_Dec2026.csv | csv | csv (cp1252, ';') | 1093 | 100.0 | not UTF-8; decoded as cp1252 |
+| 23_SIU_Case_Summaries_Nov2026.pdf | pdf | - | 0 | - | NO TEXT; encrypted; no password supplied by the operator |
+| 24_IT_Service_Desk_Export_Dec2026.csv | csv | csv (cp1252, ';') | 1096 | 100.0 | not UTF-8; decoded as cp1252; 1 credential(s) removed before caching |
 | 25_Claims_Desk_SOP_v2.4_under_review.docx | docx | docx-xml (issued text) | 3412 | 100.0 | 1 tracked change(s) kept out of the issued text |
 | 26_Labour_Rate_Card_2026.xlsx | xlsx | openpyxl+formula-eval | 1141 | 100.0 | sheet 'Multipliers' is hidden; sheet 'Rates_2025_superseded' is veryHidden |
 | 27_Fax_Inbox/fax_2026-12-11_0937.pdf | pdf | tesseract+denoise | 1137 | 24.1 | page 1: OCR confidence 24 below 40; recorded as unreadable |

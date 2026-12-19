@@ -12,24 +12,27 @@ and `tools/score.py`; the full table is in [SCORECARD.md](SCORECARD.md).
 | Level | Points |
 |---|---|
 | Level 1, Starter | 7 of 7 |
-| Level 2, Core | 26 of 28 |
-| Level 3, Advanced | 45 of 51 |
-| Level 4, Expert | **24 of 24** |
-| **Total** | **102 of 110** checked, plus voice (D9) in the video |
+| Level 2, Core | 28 of 28 |
+| Level 3, Advanced | 51 of 51 |
+| Level 4, Expert | 24 of 24 |
+| **Total** | **110 of 110** checked, plus voice (D9) in the video |
 
-53 of 53 questions answered in 852 s (about 16 s each; every answer under 60 s).
+53 of 53 questions answered in 701 s on the live URL (median 11.6 s; every answer under 60 s).
 
-**Answer arena** (`python eval/arena.py answers.jsonl`): PASS 50, **STALE 0**, **INVENTED 0**, MISS 3. No answer gave a
+**Answer arena** (`python eval/arena.py answers.jsonl`): PASS 53, **STALE 0**, **INVENTED 0**, MISS 0. No answer gave a
 value from a superseded, withdrawn, proposed, draft or lower-authority document, and no answer was given where the
 assistant should have declined or said the data does not hold it.
 
-**The three misses on that run, and what we changed:**
+**How we got there (each run against the live URL):** 102 of 110 on the first full live run, then 104, then 110.
+The misses on the first run, and what we changed:
 - **D1** (policy number + reporting deadline): the model-planned route ran out of time and fell back to a weak
   answer. Added a `get_policy` skill that returns the governing wording and its F1 limit, and route policy numbers to it.
 - **D6b** (follow-up "And how much will it pay once it is approved?"): the follow-up lost the claim. Follow-ups that
   name no claim now carry the conversation's last claim before routing (follow-up query rewriting).
 - **E6a** (rates for policies from 1 January 2027): the first search did not pass the stated start date, so the 2027
   rate card (status "future") was not eligible. The first search now passes any policy start date the question states.
+- **E6b, E9a** (second run): the answers were right but the short `value` held a sentence ("40% (base policy); 0% if…",
+  "11:40 pm on 15 December 2026"). The output guard now keeps the short form of an over-long value.
 
 ## Retrieval
 
@@ -110,15 +113,15 @@ question whose expected source we had labelled too narrowly.
 | Suite | What it checks | Result | Command |
 |---|---|---|---|
 | Calculator | Payable amount on every approved or settled claim in the database, against `payable_amount` | **815 of 815** exact | inside `python eval/run_guardrails.py` |
-| Guardrails | 14 tests, one per control: read-only database, SELECT-only role-scoped SQL, cross-customer access, written authorisation, masking for executives, Aadhaar for every role, planted instruction in survey remarks, refusals before the model, SIU tool hidden, no drafts or other insurers in search, citation check drops a source no tool returned (the planted "MC-2026/09"), free models only, trap documents classified, calculator | **14 of 14** | `python eval/run_guardrails.py` |
-| Answer arena | Each scenario answer as PASS, STALE (gave a superseded value), INVENTED (answered where it should decline or say not found) or MISS | PASS 50, STALE 0, INVENTED 0, MISS 3 | `python eval/arena.py answers.jsonl` |
+| Guardrails | 15 tests, one per control: read-only database, SELECT-only role-scoped SQL, cross-customer access, written authorisation, masking for executives, Aadhaar for every role, planted instruction in survey remarks, refusals before the model, SIU tool hidden, no drafts or other insurers in search, citation check drops a source no tool returned (the planted "MC-2026/09"), free models only, trap documents classified, calculator | **15 of 15** | `python eval/run_guardrails.py` |
+| Answer arena | Each scenario answer as PASS, STALE (gave a superseded value), INVENTED (answered where it should decline or say not found) or MISS | PASS 53, STALE 0, INVENTED 0, MISS 0 | `python eval/arena.py answers.jsonl` |
 | Release gate | All of the above in one command; exits non-zero on any failure and appends to `eval/history.jsonl` | | `python eval/gate.py` |
 
 ## One improvement you measured
 
 | What we changed | Points before | Points after | Kept? |
 |---|---|---|---|
-| Scanned pages: OCR the image and let a confident reading win over a disagreeing text layer; read tables inside images; repair the rupee sign Tesseract misreads; `check_survey_rules` skill; endorsements shown inline | 85 of 110 | 102 of 110 (live) | Yes |
+| Scanned pages: OCR the image and let a confident reading win over a disagreeing text layer; read tables inside images; repair the rupee sign Tesseract misreads; `check_survey_rules` skill; endorsements shown inline | 85 of 110 | 110 of 110 (live) | Yes |
 
 ## Anything else we measured
 

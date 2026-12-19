@@ -53,7 +53,7 @@ flowchart LR
 ```
 
 The agent is a LangGraph state graph (`app/agent/graph.py`). Specialists run in parallel, each a bounded tool loop over
-its own subset of 13 skills; the documents specialist's first search runs before its first model call. Every answer
+its own subset of 14 skills; the documents specialist's first search runs before its first model call. Every answer
 writes a trace (`GET /trace/{id}`, and `?judge=1` adds a grounding score from a model of a different family).
 
 **Ingestion** (`app/ingest/`): the file type is detected from its bytes. Text PDFs are read from the text layer; scans by
@@ -75,7 +75,7 @@ app/
   calc/               clause C8 payable calculator
   db/                 read-only SQLite, role-scoped views, SELECT-only
   agent/              LangGraph graph · runtime (guards, specialist loop, traces, fallback) · extras
-  skills/<name>/      SKILL.md + skill.py for each of 13 skills
+  skills/<name>/      SKILL.md + skill.py for each of 14 skills
   static/             the web console (Next.js export)
   cache/              extraction and embedding caches
 eval/                 retrieval golden set + ablation · guardrail suite · arena scoring · release gate
@@ -113,7 +113,7 @@ Tesseract is needed only for files that are not already in `app/cache/` (`brew i
 | RAGnarök scenarios, from [SCORECARD.md](SCORECARD.md), run against the live URL | **110 of 110** checked (every level complete), plus voice (D9) in the video; median answer 11.6 s |
 | Retrieval recall@5 on 55 labelled questions | 0.981 (BM25 alone 0.865); stale citations in top 5: 2 (unfiltered: 35) |
 | Calculator against every approved or settled claim | 815 of 815 exact |
-| Guardrail suite (`python eval/run_guardrails.py`) | 14 of 14 |
+| Guardrail suite (`python eval/run_guardrails.py`) | 15 of 15 |
 | Unseen questions (`eval/questions.jsonl`, other claims, reworded) | 20 of 22 (42 of 47 points); all 6 unseen payable amounts exact |
 | Answer arena (PASS / STALE / INVENTED / MISS) | 53 / 0 / 0 / 0 |
 | Release gate | `python eval/gate.py`: PASSED |

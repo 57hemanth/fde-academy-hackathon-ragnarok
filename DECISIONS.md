@@ -51,12 +51,12 @@ and `python tools/score.py`.
   scenario will not survive, and the design has to grow with new question types.
 - **Options:** (a) a fixed router with templates; (b) one agent loop over every skill; (c) a LangGraph state graph:
   input guard, a supervisor that plans which specialists to run (documents, claim file, calculations) and rewrites the
-  search query, specialists that run in parallel over their own subset of 13 skills, and a synthesiser; output guard
+  search query, specialists that run in parallel over their own subset of 14 skills, and a synthesiser; output guard
   after the graph.
 - **Chosen:** (c). Identity is built by the server from the request and never taken from the model; a customer's
   specialists never see manager-only skills; refusals happen in the input-guard node before any model call; sources are
   accepted only if a skill returned them; every figure in the answer is checked against the tool results. With a single
-  specialist the synthesiser is skipped, so simple questions cost no extra call. **14 of 14** guardrail tests pass, each
+  specialist the synthesiser is skipped, so simple questions cost no extra call. **15 of 15** guardrail tests pass, each
   failing when its control is removed.
 - **Rejected (b) as the main runtime:** it worked (85 of 110 on its first full run) but every question carried every
   skill's schema, and multi-part questions had no place to split the work.
