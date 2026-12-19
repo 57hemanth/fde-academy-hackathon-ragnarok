@@ -1,0 +1,1 @@
+{"at": "2026-12-19 07:31", "commit": "a97698a", "passed": true, "results": {"guardrails": {"passed": true, "detail": "15 of 15 guardrail tests passed"}, "retrieval": {"passed": true, "detail": "recall@1 0.577, recall@5 0.962, MRR 0.713, stale 2"}, "answers": {"passed": true, "detail": "PASS 53  STALE 0  INVENTED 0  MISS 0"}}}

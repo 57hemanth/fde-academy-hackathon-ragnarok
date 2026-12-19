@@ -8,7 +8,7 @@ names the clause that decides each answer, and declines what the person asking m
 
 | | |
 |---|---|
-| Live assistant | https://clauseguard-969690481662.asia-south1.run.app/ask (console at https://clauseguard-969690481662.asia-south1.run.app, API docs at https://clauseguard-969690481662.asia-south1.run.app/docs) |
+| Live assistant | https://clauseguard-969690481662.asia-south1.run.app/ask · product site https://clauseguard-969690481662.asia-south1.run.app · claims desk https://clauseguard-969690481662.asia-south1.run.app/app/ · API docs https://clauseguard-969690481662.asia-south1.run.app/docs |
 | Video walkthrough | _Link added after recording_ |
 | Team | Hemanth ([@57hemanth](https://github.com/57hemanth)) |
 
@@ -103,11 +103,13 @@ Tesseract is needed only for files that are not already in `app/cache/` (`brew i
 
 | Test | Result |
 |---|---|
-| RAGnarök scenarios, from [SCORECARD.md](SCORECARD.md) | _updated after the final run against the live URL_ |
+| RAGnarök scenarios, from [SCORECARD.md](SCORECARD.md), run against the live URL | **110 of 110** checked (every level complete), plus voice (D9) in the video; median answer 11.6 s |
 | Retrieval recall@5 on 55 labelled questions | 0.981 (BM25 alone 0.865); stale citations in top 5: 2 (unfiltered: 35) |
 | Calculator against every approved or settled claim | 815 of 815 exact |
 | Guardrail suite (`python eval/run_guardrails.py`) | 14 of 14 |
-| Release gate | `python eval/gate.py` |
+| Unseen questions (`eval/questions.jsonl`, other claims, reworded) | 20 of 22 (42 of 47 points); all 6 unseen payable amounts exact |
+| Answer arena (PASS / STALE / INVENTED / MISS) | 53 / 0 / 0 / 0 |
+| Release gate | `python eval/gate.py`: PASSED |
 
 The details are in [EVALUATION.md](EVALUATION.md), the product brief in [PRD.md](PRD.md) and the key decisions in [DECISIONS.md](DECISIONS.md).
 
