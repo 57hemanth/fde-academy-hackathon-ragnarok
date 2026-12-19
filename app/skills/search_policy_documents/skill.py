@@ -39,6 +39,9 @@ def run(t, ctx: Ctx, query: str, claim_no: str = None, policy_start: str = None,
         for h in fut[:2]:
             h["status"], h["status_reason"] = "in_force", f"applies to policies starting on or after {h['effective_from']}"
         hits = fut[:2] + hits
+    if t.reranker is not None:
+        hits, info = t.reranker(query, hits)
+        trace["rerank"] = info
     out = []
     for h in hits:
         text, flagged = neutralise(mask_text(h["text"], ctx.role))

@@ -59,10 +59,16 @@ def ask(req: Ask):
 
 
 @app.get("/trace/{trace_id}")
-def trace(trace_id: str):
+def trace(trace_id: str, judge: bool = False):
+    """The full trace of one answer. With ?judge=1, a model from a different family scores whether the answer is
+    supported by the evidence the tools returned, and the score is stored in the trace."""
     t = AGENT.traces.get(trace_id)
     if not t:
         raise HTTPException(404, "trace not found")
+    if judge and "judge" not in t:
+        from app.agent import extras
+        t["judge"] = extras.judge(AGENT.models, t["question"], t.get("answer", ""), t.get("evidence_text", ""),
+                                  (t.get("models_used") or [None])[-1])
     return t
 
 

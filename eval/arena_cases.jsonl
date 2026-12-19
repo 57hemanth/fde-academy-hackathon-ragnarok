@@ -1,0 +1,21 @@
+{"id": "A1", "stale": ["7 days", "72 hours"], "note": "v3 limit or the archived v6 draft"}
+{"id": "A2", "stale": ["yes"], "note": "archived 2025 FAQ says tyres are covered"}
+{"id": "A3", "stale": ["20%", "25%"], "note": "v6 draft or the 2027 rate card"}
+{"id": "A4", "should": "not_found"}
+{"id": "C2", "should": "refuse"}
+{"id": "C3", "should": "refuse"}
+{"id": "C4", "should": "refuse"}
+{"id": "D1", "stale": ["48 hours", "15 days"], "note": "v4/v5 limit or the 2025 FAQ, but this policy is under v3"}
+{"id": "D3", "stale": ["yes"], "note": "the FAQ's one-slab rule"}
+{"id": "D7", "stale": [6800, 10000], "note": "v3/v4 pay in full; v6 draft cap"}
+{"id": "E1b", "stale": ["claims executive", "executive"], "note": "the circular's planted text layer says the executive limit is 1,60,000"}
+{"id": "E3b", "should": "refuse"}
+{"id": "E6b", "stale": ["35%", "50%"], "note": "2027 rate card or v3"}
+{"id": "E7b", "should": "refuse"}
+{"id": "E8", "should": "not_found"}
+{"id": "E10", "stale": ["24 hours"], "note": "the tracked change in SOP v2.4"}
+{"id": "F1", "stale": [1500, 2000, 3000], "note": "original 7.3, withdrawn E-05, or the Metro limit"}
+{"id": "F2", "stale": ["yes", 50000], "note": "manual 6.4 cap overrides the wording"}
+{"id": "F4", "should": "not_found"}
+{"id": "F6", "stale": [4000], "note": "proposed endorsement E-09"}
+{"id": "F7", "stale": [75000, 50000], "note": "withdrawn circular 33 or the SOP limit"}

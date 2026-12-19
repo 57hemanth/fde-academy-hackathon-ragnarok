@@ -11,3 +11,4 @@ pillow
 pytesseract
 python-docx
 openpyxl
+langgraph

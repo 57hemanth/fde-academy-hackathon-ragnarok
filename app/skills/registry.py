@@ -17,6 +17,7 @@ class Tools:
     def __init__(self, corpus, retriever, connect):
         self.c, self.r, self.connect = corpus, retriever, connect
         self.kb = corpus.kb
+        self.reranker = None  # set by the agent when LLM_RERANK is on: (query, hits) -> (hits, info)
 
     def __getattr__(self, name):
         """tools.<skill>(ctx, ...) runs app/skills/<skill>/skill.py, so code and tests can call a skill directly."""
@@ -47,17 +48,6 @@ class Tools:
             return {"error": f"bad arguments for {name}: {e}", "hint": "check the parameter names in the tool schema"}
         except Exception as e:  # a tool error is returned to the agent with a hint, never raised
             return {"error": f"{type(e).__name__}: {e}"}
-
-    def __init__(self, corpus, retriever, connect):
-        self.c, self.r, self.connect = corpus, retriever, connect
-        self.kb = corpus.kb
-
-    def __getattr__(self, name):
-        """tools.<skill>(ctx, ...) runs app/skills/<skill>/skill.py, so code and tests can call a skill directly."""
-        if name in SPECS:
-            mod = importlib.import_module(f"app.skills.{name}.skill")
-            return lambda ctx, *a, **kw: mod.run(self, ctx, *a, **kw)
-        raise AttributeError(name)
 
     def _db(self, ctx: Ctx):
         return self.connect("claims_manager")  # tools enforce scope themselves; the agent's SQL tool uses scoped views

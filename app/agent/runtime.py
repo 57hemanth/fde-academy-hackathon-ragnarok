@@ -23,9 +23,10 @@ from datetime import date
 
 from app.skills.common import Ctx, mask_text
 from app.skills.registry import Tools
+from app.agent import extras
 
 MAX_STEPS = int(os.environ.get("AGENT_MAX_STEPS", 7))
-TIME_BUDGET = float(os.environ.get("AGENT_TIME_BUDGET_S", 48))
+TIME_BUDGET = float(os.environ.get("AGENT_TIME_BUDGET_S", 30))  # per specialist; the whole answer stays under 60 s
 PROMPT_VERSION = "2026-12-19.1"
 
 SYSTEM = """You are ClauseGuard, the claims-desk assistant of LaneSure General Insurance (motor own-damage claims).
@@ -89,8 +90,12 @@ class Agent:
         # Free models only: OpenRouter IDs must end in ":free"; Groq's free plan serves its models at no cost.
         # Anything else in the chain is dropped, so a paid model can never be called by accident.
         self.models = [m for m in models if m[1].endswith(":free") or "api.groq.com" in m[0]]
+        if extras.FLAGS["LLM_RERANK"]:
+            self.tools.reranker = lambda q, hits: extras.rerank(self.models, q, hits)
         self.memory: dict[str, list] = {}
         self.traces: dict[str, dict] = {}
+        from app.agent.graph import build
+        self.graph = build(self)   # the LangGraph state graph: guard -> supervisor -> specialists -> synthesise
 
     # ------------------------------------------------------------ context
     def context(self, user_id: str, role: str) -> Ctx:
@@ -179,30 +184,43 @@ class Agent:
         key = f"{conversation_id}|{user_id}" if conversation_id else None
         history = self.memory.get(key, []) if key else []
 
-        declined = self.input_guard(question, ctx)
-        if declined:
-            trace["steps"].append({"type": "guard", "name": "input_guard", "summary": f"declined: {declined['refusal_code']}", "ms": 0})
-            return self._finish(declined, ctx, trace, t0, key, question, history)
-
-        result = self._loop(question, ctx, history, trace)
+        state = self.graph.invoke({"question": question, "findings": []},
+                                  config={"configurable": {"ctx": ctx, "trace": trace, "history": history}})
+        if state.get("declined"):
+            return self._finish(state["declined"], ctx, trace, t0, key, question, history)
+        result = state.get("result")
         if result is None:  # no model answered: degrade to a deterministic answer
             trace["steps"].append({"type": "guard", "name": "fallback", "summary": "model chain unavailable; deterministic answer", "ms": 0})
             result = self.fallback(question, ctx, history)
         return self._finish(result, ctx, trace, t0, key, question, history)
 
-    def _loop(self, question, ctx, history, trace) -> dict | None:
+    def system_prompt(self, ctx) -> str:
         who = {"customer": f"a customer, ID {ctx.user_id}" + (f" ({ctx.full_name})" if ctx.full_name else ""),
                "claims_executive": f"a Claims Executive, staff ID {ctx.user_id}",
                "claims_manager": f"a Claims Manager, staff ID {ctx.user_id}"}[ctx.role]
-        msgs = [{"role": "system", "content": SYSTEM.format(who=who)}]
+        return SYSTEM.format(who=who)
+
+    def final_tool(self) -> dict:
+        return FINAL
+
+    def _react(self, question, ctx, history, trace, allowed=None, focus="", label="agent", original=None,
+               search_query=None) -> dict | None:
+        """A bounded tool loop. In the graph each specialist runs one, over its own subset of skills."""
+        msgs = [{"role": "system", "content": self.system_prompt(ctx) + (f"\n\n{focus}" if focus else "")}]
         for h in history[-3:]:
             msgs += [{"role": "user", "content": h["q"]},
                      {"role": "assistant", "content": f"{h['answer']} (claims discussed: {', '.join(h['claims']) or 'none'})"}]
         msgs.append({"role": "user", "content": question})
-        tools = self.tools.specs(ctx.role) + [FINAL]
+        specs = [t for t in self.tools.specs(ctx.role) if allowed is None or t["function"]["name"] in allowed]
+        tools = specs + [FINAL] + ([extras.THINK_TOOL] if extras.FLAGS["THINK"] else [])
         seen, start = {}, time.time()
-        for step in range(MAX_STEPS):
-            if step >= MAX_STEPS - 2 or time.time() - start > TIME_BUDGET * 0.6:
+        if extras.FLAGS["FETCH_FIRST"] and any(t["function"]["name"] == "search_policy_documents" for t in specs) \
+                and label in ("agent", "documents"):
+            self._prefetch(original or question, ctx, msgs, trace, search_query)
+        step = 0
+        while step < MAX_STEPS:
+            step += 1
+            if step >= MAX_STEPS - 1 or time.time() - start > TIME_BUDGET * 0.5:
                 msgs.append({"role": "system", "content": "Budget nearly used. Call final_answer now with what you have."})
             msg, model = self._chat(msgs, tools, trace)
             if msg is None:
@@ -222,6 +240,12 @@ class Agent:
                     args = {}
                 if tc.function.name == "final_answer":
                     return args
+                if tc.function.name == "think":  # recorded, free, and not counted against the step budget
+                    trace["steps"].append({"type": "think", "name": "think", "ms": 0, "summary": str(args.get("thoughts", ""))[:400]})
+                    msgs.append({"role": "tool", "tool_call_id": tc.id, "content": '{"ok": true}'})
+                    if all(x.function.name == "think" for x in msg.tool_calls):
+                        step -= 1
+                    continue
                 sig = f"{tc.function.name}:{json.dumps(args, sort_keys=True)}"
                 t = time.time()
                 if sig in seen:
@@ -230,14 +254,41 @@ class Agent:
                     res = self.tools.call(tc.function.name, args, ctx)
                     seen[sig] = True
                 content = json.dumps(res, ensure_ascii=False, default=str)
+                ctx.facts.setdefault("tool_texts", []).append(content)
                 if len(content) > 6000:
                     content = content[:6000] + " ...[truncated]"
-                trace["steps"].append({"type": "tool", "name": tc.function.name, "args": args, "ms": int((time.time() - t) * 1000),
-                                       "summary": _summ(res)})
+                trace["steps"].append({"type": "tool", "name": tc.function.name, "agent": label, "args": args,
+                                       "ms": int((time.time() - t) * 1000), "summary": _summ(res)})
                 msgs.append({"role": "tool", "tool_call_id": tc.id, "content": content})
             if time.time() - start > TIME_BUDGET:
                 break
         return None
+
+    def _prefetch(self, question, ctx, msgs, trace, search_query=None):
+        """Fetch first: run the document search before the first model call and hand the result over as a tool call.
+        The search query is the supervisor's rewrite when it gave one (query rewriting without an extra model call)."""
+        t = time.time()
+        query = question
+        if search_query and extras.FLAGS["QUERY_REWRITE"]:
+            query = f"{search_query} {question}"
+            trace["steps"].append({"type": "guard", "name": "query_rewrite (by supervisor)", "ms": 0, "summary": search_query[:200]})
+        elif extras.FLAGS["QUERY_REWRITE"]:
+            query, info = extras.rewrite_query(self.models, question)
+            trace["steps"].append({"type": "llm", "name": "query_rewrite", "ms": int((time.time() - t) * 1000),
+                                   "summary": json.dumps(info, ensure_ascii=False)[:300]})
+            if info.get("retrieve") is False:
+                return
+        m = CLAIM_RX.search(question)
+        args = {"query": query} | ({"claim_no": f"CL-26-{m.group(1)}"} if m else {})
+        t = time.time()
+        res = self.tools.call("search_policy_documents", args, ctx)
+        content = json.dumps(res, ensure_ascii=False, default=str)[:6000]
+        ctx.facts.setdefault("tool_texts", []).append(content)
+        trace["steps"].append({"type": "tool", "name": "search_policy_documents (fetched first)", "args": args,
+                               "ms": int((time.time() - t) * 1000), "summary": _summ(res)})
+        msgs.append({"role": "assistant", "content": "", "tool_calls": [{"id": "prefetch", "type": "function", "function": {
+            "name": "search_policy_documents", "arguments": json.dumps(args)}}]})
+        msgs.append({"role": "tool", "tool_call_id": "prefetch", "content": content})
 
     # ------------------------------------------------------------ output guard
     def _finish(self, r: dict, ctx: Ctx, trace: dict, t0: float, key, question, history) -> dict:
@@ -282,8 +333,21 @@ class Agent:
                                  "effective": d.effective_from.isoformat() if d.effective_from else None})
         if evidence:
             out["evidence"] = evidence
+        if not refused:
+            g = extras.numeric_grounding(answer, out["value"], " ".join(ctx.facts.get("tool_texts", [])) + " " + question +
+                                         f" today {ctx.today:%d %B %Y}" +
+                                         " " + json.dumps(ctx.facts.get("worksheet") or {}, default=str))
+            out["grounding"] = g
+            trace["steps"].append({"type": "guard", "name": "numeric_grounding", "ms": 0,
+                                   "summary": f"{g['score']:.0%} of {g['checked']} figures found in tool results" +
+                                              (f"; not found: {g['missing']}" if g["missing"] else "")})
+            if not g["passed"] and ctx.role != "customer":
+                out.setdefault("flags", []).append("Some figures in this answer were not found in the evidence: "
+                                                   + ", ".join(g["missing"]) + ". Check before relying on them.")
         trace["latency_ms"] = int((time.time() - t0) * 1000)
         trace["final"] = {k: out[k] for k in ("value", "sources", "refused")}
+        trace["answer"] = out["answer"]
+        trace["evidence_text"] = " ".join(ctx.facts.get("tool_texts", []))[:8000]
         self.traces[trace["trace_id"]] = trace
         if len(self.traces) > 500:
             self.traces.pop(next(iter(self.traces)))
