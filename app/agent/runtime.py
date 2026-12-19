@@ -423,6 +423,20 @@ def normalise_value(v):
         return low.replace(" ", "_")
     if low in ("null", "none", ""):
         return None
+    if len(s) > 18:
+        # The value field is the short answer. When the model wrote a sentence there, keep its short form:
+        # a leading yes/no, then a time, a percentage, a date, a rupee amount.
+        m = re.match(r"(?i)\s*(yes|no)\b", s)
+        if m:
+            return m.group(1).lower()
+        for rx in (r"\b\d{1,2}:\d{2}\s?(?:am|pm|a\.m\.|p\.m\.)", r"\b\d{1,3}\s?%", r"\b\d{1,2} (?:January|February|March|April|May|June|July|"
+                   r"August|September|October|November|December) \d{4}\b"):
+            m = re.search(rx, s, re.I)
+            if m:
+                return m.group(0)
+        m = re.fullmatch(r"(?:₹|rs\.?|inr)\s*([\d,]+)(?:\D.*)?", s, re.I)
+        if m:
+            return int(m.group(1).replace(",", ""))
     return s
 
 
