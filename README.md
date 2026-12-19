@@ -2,62 +2,111 @@
 
 **Built at FDE Academy Hackathon RAGnarök** · FDE Academy Founding Summit, Goa · 18 to 19 December 2026 · Hiring partner: Algoleap
 
-ClauseGuard answers questions from LaneSure's customers, claims executives and claims managers. It answers from the policy documents and the claims database, names the clause that decides every answer, works out payable amounts step by step, and declines anything the person asking is not allowed to see or do.
+ClauseGuard answers LaneSure's customers, claims executives and claims managers from the policy documents and the claims
+database. It applies the rule that is in force for the policy on the right date, works out payable amounts exactly,
+names the clause that decides each answer, and declines what the person asking may not see or do.
 
 | | |
 |---|---|
-| Live assistant | _Deploying to Google Cloud Run. The URL goes here once it is live._ |
-| Video walkthrough | _Recorded at the end of the build. The link goes here._ |
+| Live assistant | https://clauseguard-969690481662.asia-south1.run.app/ask (console at https://clauseguard-969690481662.asia-south1.run.app, API docs at https://clauseguard-969690481662.asia-south1.run.app/docs) |
+| Video walkthrough | _Link added after recording_ |
 | Team | Hemanth ([@57hemanth](https://github.com/57hemanth)) |
 
 ## What it does
 
-- **Works out payable amounts from the contract, not by guessing.** A deterministic calculator follows clause C8 of the wording that governs the policy: depreciation by material and vehicle age, the Nil Depreciation two-claim limit, deductibles and the total-loss test. _"Calculate what we owe on claim CL-26-0004501."_
-- **Finds the rule that is actually in force.** Every chunk carries its version, effective dates, status, region and issuer, so drafts, proposals, withdrawn circulars, other insurers' papers and stale FAQs never decide an answer. _"What is the most LaneSure reimburses for towing inside Mumbai?"_
-- **Protects people's data.** Role checks run before any query, contact details and Aadhaar numbers are masked, and instructions hidden in documents or records are treated as data. _"How much was paid on my neighbour's claim?"_ is declined.
+- **Works out payable amounts from the contract, not by guessing.** The clause C8 calculator reads rates and deductibles
+  from the governing wording's own schedules and agrees with the database on **815 of 815** approved and settled claims.
+  _"Calculate what we owe on claim CL-26-0004501."_ → ₹31,210, because it is the third claim of the policy year and Nil
+  Depreciation covers only two (add-on clause N3).
+- **Finds the rule that is actually in force.** Every document's version, dates, status, region and access are derived
+  from its content; drafts, proposals, withdrawn and lapsed circulars and other insurers' papers are filtered out before
+  ranking, and a dated evidence graph follows endorsements and circular chains. _"What is the most LaneSure reimburses for
+  towing after a collision near Pune?"_ → ₹2,500: Pune is not a Metro City (manual 1.14) and endorsement E-07 revised 7.3.
+- **Protects people's data, in code.** Identity comes from the request, refusals happen before any model call, customers
+  reach only their own claims (or one a signed letter authorises them for), and contact details and Aadhaar numbers are
+  masked by role. _"How much was paid on my neighbour's claim?"_ is declined.
 
 ## How it works
 
-ClauseGuard is an **agentic RAG** system. An agent plans each answer and calls retrieval and data tools; guardrails written in code sit before and after it, so the model cannot talk its way past them.
-
 ```mermaid
 flowchart LR
-    C([Customer]) --> A
-    E([Claims executive]) --> A
-    M([Claims manager]) --> A
-    A["POST /ask"] --> IG["Input guard<br/>identity from request, refusal policy"]
-    IG --> AG{{"Agent loop<br/>free LLM with tool calling<br/>max 6 steps, model fallback"}}
-    AG -->|"recall · grep · read"| RET["Hybrid retrieval<br/>BM25 + embeddings, filters for rules in force"]
-    AG -->|"neighborhood"| KG[("Evidence graph<br/>amends · withdraws · replaces · defines<br/>with validity dates")]
-    AG -->|"claim_file · sql"| DB[("Claims database<br/>read-only, role-scoped")]
-    AG -->|"calculate_payable · approval_authority<br/>garage_status · labour_rate"| CALC["Deterministic tools<br/>clause C8 worksheet"]
-    RET --> IDX[("Clause-level index<br/>text PDF, OCR scans, handwriting,<br/>audio, Word, Excel")]
-    AG --> OG["Output guard<br/>citations checked, PII masked"]
-    OG --> OUT([answer, value, sources, refused])
+    U([Customer · Executive · Manager]) --> A["POST /ask"]
+    A --> IG["Input guard<br/>identity from request · refusals before any model"]
+    IG --> SUP{{"Supervisor<br/>plans specialists · rewrites the search query"}}
+    SUP --> S1["Documents specialist"]
+    SUP --> S2["Claim-file specialist"]
+    SUP --> S3["Calculations specialist"]
+    S1 & S2 & S3 --> SYN["Synthesiser"]
+    SYN --> OG["Output guard<br/>citations from tools only · PII masked · numeric grounding"]
+    OG --> OUT([answer · value · sources · refused])
+    S1 -.-> RET["Hybrid retrieval<br/>BM25 + embeddings + exact IDs · RRF<br/>in-force filters · evidence-graph hop"]
+    S2 -.-> DB[("Claims DB<br/>read-only · role-scoped views")]
+    S3 -.-> CALC["Clause C8 calculator"]
+    RET -.-> IDX[("Clause-level index<br/>text PDFs · OCR scans · handwriting<br/>audio · Word · Excel · CSV")]
 ```
 
-_This diagram is the target design and is updated as the build progresses._
+The agent is a LangGraph state graph (`app/agent/graph.py`). Specialists run in parallel, each a bounded tool loop over
+its own subset of 13 skills; the documents specialist's first search runs before its first model call. Every answer
+writes a trace (`GET /trace/{id}`, and `?judge=1` adds a grounding score from a model of a different family).
+
+**Ingestion** (`app/ingest/`): the file type is detected from its bytes. Text PDFs are read from the text layer; scans by
+Tesseract with confidence bands (≥ 90 trusted, 40 to 90 sent to a vision model, < 40 recorded as unreadable and never
+guessed); images inside PDFs are OCR'd too, and a confident image reading wins over a disagreeing text layer; Word is read
+from its XML without tracked insertions; spreadsheet formulas are evaluated by a safe evaluator, hidden sheets noted;
+CSVs are decoded in their own encoding; credentials are removed. Every reading is cached by SHA-256. The registry and
+health of every file is at `/documents/` (and `docs/ingestion_report.md`).
+
+## Repository
+
+```
+app/
+  app.py              entry point: python app/app.py
+  core/               startup: reads the data room and builds every layer once
+  ingest/             extract (per file type) · formula · registry (metadata, status) · chunk (clause-level) · run
+  knowledge/          fact tables + dated evidence graph (amends, withdraws, replaces, refers_to, uses_term)
+  retrieval/          hybrid search: BM25 + hosted embeddings + exact IDs, RRF k=60, filters, graph hop
+  calc/               clause C8 payable calculator
+  db/                 read-only SQLite, role-scoped views, SELECT-only
+  agent/              LangGraph graph · runtime (guards, specialist loop, traces, fallback) · extras
+  skills/<name>/      SKILL.md + skill.py for each of 13 skills
+  static/             the web console (Next.js export)
+  cache/              extraction and embedding caches
+eval/                 retrieval golden set + ablation · guardrail suite · arena scoring · release gate
+web/                  Next.js source for the console
+docs/                 ingestion report
+```
 
 ## Run it on your laptop
 
 ```bash
+python -m venv .venv && . .venv/bin/activate
 pip install -r app/requirements.txt
-cp app/.env.example app/.env        # then paste your keys into app/.env
-python app/app.py                   # serves http://localhost:8000/ask
+cp app/.env.example app/.env        # paste a free OpenRouter key (and optionally a free Groq key)
+python app/app.py                   # console at http://localhost:8000, API at http://localhost:8000/ask
 ```
+
+Tesseract is needed only for files that are not already in `app/cache/` (`brew install tesseract` or
+`apt-get install tesseract-ocr`; the Dockerfile installs it).
 
 ## Results
 
 | Test | Result |
 |---|---|
-| RAGnarök scenarios, from [SCORECARD.md](SCORECARD.md) | _In progress_ |
-| Own tests in `eval/` | _In progress_ |
+| RAGnarök scenarios, from [SCORECARD.md](SCORECARD.md) | _updated after the final run against the live URL_ |
+| Retrieval recall@5 on 55 labelled questions | 0.981 (BM25 alone 0.865); stale citations in top 5: 2 (unfiltered: 35) |
+| Calculator against every approved or settled claim | 815 of 815 exact |
+| Guardrail suite (`python eval/run_guardrails.py`) | 14 of 14 |
+| Release gate | `python eval/gate.py` |
 
 The details are in [EVALUATION.md](EVALUATION.md), the product brief in [PRD.md](PRD.md) and the key decisions in [DECISIONS.md](DECISIONS.md).
 
 ## Built with
 
-Python, FastAPI, SQLite (read-only), pypdf, python-docx, openpyxl, Tesseract OCR, faster-whisper, rank-bm25, free LLMs through an OpenAI-compatible fallback chain (Groq, OpenRouter, Ollama). The full list is completed at the end of the build.
+Python, FastAPI, LangGraph, SQLite (read-only), pypdf, pypdfium2, Tesseract (pytesseract), python-docx (Word XML),
+openpyxl, rank-bm25, NumPy; Next.js and Tailwind for the console; free models only via OpenRouter (NVIDIA Nemotron 3
+Ultra and Super, Google Gemma 4, NVIDIA Nemotron embeddings) and Groq's free plan (gpt-oss); faster-whisper for the
+one recording (transcript cached); Google Cloud Run. AI coding tool: Claude Code, used as a pair programmer; every change
+was reviewed and tested.
 
 ---
 
