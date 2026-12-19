@@ -60,7 +60,8 @@ How you work
 - Decline (refused=true) only: legal advice, approving or changing anything, another person's data, restricted information.
 
 Finish by calling final_answer exactly once:
-- answer: a clear, short reply (at most about 120 words) in plain words in the same language as the question (Hinglish in, Hinglish out). Name the deciding
+- answer: a clear, short reply (at most about 120 words) in plain words, starting directly with the reply (never with a
+  label such as "Answer:"), in the same language as the question (Hinglish in, Hinglish out). Name the deciding
   clause in the text, e.g. "under clause F1 of policy wording v4". For a calculation, give the key steps.
 - value: the short answer only. For a yes/no question, value is "yes" or "no". Otherwise: a number for rupees or counts (e.g. 35970), "yes"/"no", a status such as "settled", a role
   such as "Claims Manager", a rate such as "40%", a period such as "48 hours", a time such as "11:40 pm", a date such as
@@ -179,6 +180,8 @@ class Agent:
     # ------------------------------------------------------------ main entry
     def ask(self, question: str, user_id: str, role: str, conversation_id: str | None) -> dict:
         t0 = time.time()
+        from app.agent.spoken import normalise_ids
+        question = normalise_ids(question)   # voice: "cl26 triple zero one two three one" -> CL-26-0001231
         tid = uuid.uuid4().hex[:12]
         trace = {"trace_id": tid, "prompt_version": PROMPT_VERSION, "role": role, "conversation_id": conversation_id,
                  "question": question, "steps": [], "index": {"chunks": len(self.c.chunks), "documents": len(self.c.docs)}}
@@ -312,6 +315,8 @@ class Agent:
     def _finish(self, r: dict, ctx: Ctx, trace: dict, t0: float, key, question, history) -> dict:
         refused = bool(r.get("refused"))
         answer = mask_text(str(r.get("answer") or ""), ctx.role)
+        # Speak like a person: no "Answer:" / "Final answer:" label in front of the reply.
+        answer = re.sub(r"^\s*(?:\*\*)?\s*(?:final\s+)?(?:answer|response|reply)\s*[:\-–]\s*(?:\*\*)?\s*", "", answer, flags=re.I)
         value = r.get("value")
         if isinstance(value, str):
             value = mask_text(value, ctx.role)
