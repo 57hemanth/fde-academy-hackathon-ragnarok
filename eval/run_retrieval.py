@@ -15,6 +15,7 @@ Broken down by question type and by source modality.
 from __future__ import annotations
 
 import argparse
+import os
 import json
 import sys
 import time
@@ -26,6 +27,11 @@ sys.path.insert(0, str(ROOT))
 
 from app.core.corpus import Corpus  # noqa: E402
 from app.retrieval import Retriever  # noqa: E402
+from app.core.corpus import load_env  # noqa: E402
+
+load_env()
+MODELS = [m.split("|") for m in os.environ.get("LLM_CHAIN", "").split(",") if m.count("|") == 2]
+
 
 CONFIGS = {
     "1 BM25 only, no filters": dict(mode="bm25", graph=False, filters=False, prior=False),
@@ -33,6 +39,11 @@ CONFIGS = {
     "3 + in-force / version filters": dict(mode="hybrid", graph=False, filters=True, prior=False),
     "4 + authority prior": dict(mode="hybrid", graph=False, filters=True, prior=True),
     "5 + evidence-graph hop (shipped)": dict(mode="hybrid", graph=True, filters=True, prior=True),
+}
+# Model-based options, measured with --models (they call free models: about 55 calls each)
+MODEL_CONFIGS = {
+    "6 + query rewrite (model)": dict(mode="hybrid", graph=True, filters=True, prior=True, rewrite=True),
+    "7 + LLM rerank of the top 10 (model)": dict(mode="hybrid", graph=True, filters=True, prior=True, rerank=True),
 }
 
 
@@ -50,8 +61,16 @@ def run(r: Retriever, golden: list[dict], cfg: dict, k: int = 5) -> dict:
     stale, rows, t0 = 0, [], time.time()
     for g in golden:
         version = g.get("version") if cfg["filters"] else None
-        hits = r.search(g["q"], role="claims_manager", version=version, k=k, history=(not cfg["filters"]) or g.get("history", False),
+        q = g["q"]
+        if cfg.get("rewrite"):
+            from app.agent.extras import rewrite_query
+            q, _ = rewrite_query(MODELS, q)
+        hits = r.search(q, role="claims_manager", version=version, k=10 if cfg.get("rerank") else k,
+                        history=(not cfg["filters"]) or g.get("history", False),
                         mode=cfg["mode"], graph=cfg["graph"], prior=cfg["prior"])
+        if cfg.get("rerank"):
+            from app.agent.extras import rerank
+            hits, _ = rerank(MODELS, g["q"], hits)
         cites = [h["cite"] for h in hits][: k + (3 if cfg["graph"] else 0)]
         stale += sum(1 for h in hits[:k] if h["status"] not in ("in_force", "reference"))
         if g.get("no_answer"):
@@ -73,12 +92,15 @@ def run(r: Retriever, golden: list[dict], cfg: dict, k: int = 5) -> dict:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ablation", action="store_true")
+    ap.add_argument("--models", action="store_true", help="also measure query rewrite and LLM rerank (calls free models)")
     ap.add_argument("--golden", default=str(ROOT / "eval" / "retrieval_golden.jsonl"))
     a = ap.parse_args()
     golden = [json.loads(l) for l in open(a.golden, encoding="utf-8") if l.strip()]
     c = Corpus()
     r = Retriever(c)
     configs = CONFIGS if a.ablation else {"5 + evidence-graph hop (shipped)": CONFIGS["5 + evidence-graph hop (shipped)"]}
+    if a.models:
+        configs = dict(configs) | MODEL_CONFIGS
     _orig = r.allowed
     out = ["# Retrieval results", "", f"{len(golden)} questions in `eval/retrieval_golden.jsonl` "
            f"({sum(1 for g in golden if g.get('no_answer'))} with no answer in LaneSure's data). Generation is off.", "",
@@ -95,7 +117,7 @@ def main():
         out.append(f"| {name} | {s['recall@1']} | {s['recall@5']} | {s['mrr']} | {res['stale']} | {res['ms_per_query']} |")
         print(name, s, "stale", res["stale"], file=sys.stderr)
     r.allowed = _orig
-    best = results[list(configs)[-1]]
+    best = results["5 + evidence-graph hop (shipped)"]
     out += ["", "## Shipped configuration by segment", "", "| Segment | n | recall@1 | recall@5 | MRR |", "|---|---|---|---|---|"]
     for seg, s in sorted(best["stats"].items()):
         out.append(f"| {seg} | {s['n']} | {s['recall@1']} | {s['recall@5']} | {s['mrr']} |")
