@@ -44,18 +44,35 @@ and `python tools/score.py`.
 - **Trade-off:** recall@1 is 0.54: the right clause is usually in the top 5 but not first. A reranker is the next step.
 - **Revisit when:** the corpus outgrows what patterns can cover; then extract edges with a model and review them.
 
-## Decision 4: An agent with skills, wrapped in guards written in code
+## Decision 4: A LangGraph supervisor with parallel specialists, wrapped in guards written in code
 
-- **Context:** questions range from a single lookup to multi-step chains (claim, then wording, then circular, then
-  approver). New question types keep coming, so one route per scenario will not survive the judges' unseen questions.
-- **Options:** (a) a fixed router with templates; (b) a free-running agent; (c) an agent that plans and calls 13
-  skills, with identity, refusals, masking and citation checks enforced in code before and after it.
-- **Chosen:** (c). The model never supplies identity (the server builds it from the request), a customer's agent never
-  sees manager-only skills, refusals for legal advice, approvals, other customers' data and SIU findings happen before
-  any model call, and sources are accepted only if a skill returned them. **14 of 14** guardrail tests pass; each fails
-  when its control is removed.
-- **Trade-off:** 3 to 6 model calls per answer (10 to 30 s on free models).
-- **Revisit when:** latency matters more than flexibility for a question type; then give it a direct route.
+- **Context:** questions range from a single lookup to chains that need a claim file, a rule and a calculation together
+  (claim, then governing wording, then circular, then approver). The judges ask unseen questions, so one route per
+  scenario will not survive, and the design has to grow with new question types.
+- **Options:** (a) a fixed router with templates; (b) one agent loop over every skill; (c) a LangGraph state graph:
+  input guard, a supervisor that plans which specialists to run (documents, claim file, calculations) and rewrites the
+  search query, specialists that run in parallel over their own subset of 13 skills, and a synthesiser; output guard
+  after the graph.
+- **Chosen:** (c). Identity is built by the server from the request and never taken from the model; a customer's
+  specialists never see manager-only skills; refusals happen in the input-guard node before any model call; sources are
+  accepted only if a skill returned them; every figure in the answer is checked against the tool results. With a single
+  specialist the synthesiser is skipped, so simple questions cost no extra call. **14 of 14** guardrail tests pass, each
+  failing when its control is removed.
+- **Rejected (b) as the main runtime:** it worked (85 of 110 on its first full run) but every question carried every
+  skill's schema, and multi-part questions had no place to split the work.
+- **Trade-off:** 15 to 40 s per answer on free models (a supervisor call, then each specialist's loop).
+- **Revisit when:** latency matters more than breadth for a question type; then give it a direct edge in the graph.
+
+## Decision 4b: Production practices added to the agent, each behind a flag
+
+| Practice | What it does | Flag |
+|---|---|---|
+| Fetch first | The documents specialist's first search runs before its first model call (one call fewer, predictable retrieval) | `FETCH_FIRST=1` |
+| Query rewrite | The supervisor turns the question into the documents' own terms (Hinglish to English, IDs kept) | `QUERY_REWRITE=1` |
+| Think tool | The model records what it has and what is missing; free and outside the step budget | `THINK=1` |
+| LLM rerank | One call grades retrieved chunks 0-3; re-ordered, 0s dropped, at least 3 kept; falls back to search order | `LLM_RERANK=0` (see EVALUATION) |
+| Numeric grounding | Every amount, rate, date and number in the answer must appear in the tool results; misses are named and flagged | always on |
+| Judge | `GET /trace/{id}?judge=1`: a model of a different family scores support for the answer; stored in the trace | on demand |
 
 ## Decision 5: Free models only, across providers, with a deterministic floor
 

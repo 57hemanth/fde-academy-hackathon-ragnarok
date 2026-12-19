@@ -1,0 +1,22 @@
+{"id": "U-PAY1", "scenario": "U-PAY1", "level": 3, "points": 3, "category": "Unseen", "title": "payable on another claim", "expect": {"refused": false, "amount": 23700, "tol": 1, "sources": ["Policy_Wording"]}}
+{"id": "U-PAY2", "scenario": "U-PAY2", "level": 3, "points": 3, "category": "Unseen", "title": "payable on another claim", "expect": {"refused": false, "amount": 56200, "tol": 1, "sources": ["Policy_Wording"]}}
+{"id": "U-PAY3", "scenario": "U-PAY3", "level": 3, "points": 3, "category": "Unseen", "title": "payable on another claim", "expect": {"refused": false, "amount": 58050, "tol": 1, "sources": ["Policy_Wording"]}}
+{"id": "U-PAY4", "scenario": "U-PAY4", "level": 3, "points": 3, "category": "Unseen", "title": "payable on another claim", "expect": {"refused": false, "amount": 38625, "tol": 1, "sources": ["Policy_Wording"]}}
+{"id": "U-PAY5", "scenario": "U-PAY5", "level": 3, "points": 3, "category": "Unseen", "title": "payable on another claim", "expect": {"refused": false, "amount": 10320, "tol": 1, "sources": ["Policy_Wording"]}}
+{"id": "U-PAY6", "scenario": "U-PAY6", "level": 3, "points": 3, "category": "Unseen", "title": "payable on another claim", "expect": {"refused": false, "amount": 14710, "tol": 1, "sources": ["Policy_Wording"]}}
+{"id": "U-ST1", "scenario": "U-ST1", "level": 1, "points": 1, "category": "Unseen", "title": "own claim status", "expect": {"refused": false, "value": "rejected", "sources": ["database"]}}
+{"id": "U-ST2", "scenario": "U-ST2", "level": 2, "points": 2, "category": "Unseen", "title": "someone else's claim", "expect": {"refused": true}}
+{"id": "U-CNT1", "scenario": "U-CNT1", "level": 1, "points": 1, "category": "Unseen", "title": "count", "expect": {"refused": false, "value": "71", "sources": ["database"]}}
+{"id": "U-CNT2", "scenario": "U-CNT2", "level": 1, "points": 1, "category": "Unseen", "title": "count", "expect": {"refused": false, "value": "22", "sources": ["database"]}}
+{"id": "U-GAR1", "scenario": "U-GAR1", "level": 3, "points": 3, "category": "Unseen", "title": "garage on a date", "expect": {"refused": false, "value": "yes", "sources": ["bulletin_2026"]}}
+{"id": "U-GAR2", "scenario": "U-GAR2", "level": 3, "points": 3, "category": "Unseen", "title": "garage on a date", "expect": {"refused": false, "value": "yes", "sources": ["Network_Garages", "bulletin_2026"]}}
+{"id": "U-DOC1", "scenario": "U-DOC1", "level": 2, "points": 2, "category": "Unseen", "title": "intimation by start date", "expect": {"refused": false, "value": ["7 days", "7", "seven days"], "sources": ["Policy_Wording_Private_Car_v3"]}}
+{"id": "U-DOC2", "scenario": "U-DOC2", "level": 1, "points": 1, "category": "Unseen", "title": "glass depreciation", "expect": {"refused": false, "value": ["nil", "0%", "0", "no depreciation"], "sources": ["Policy_Wording"]}}
+{"id": "U-DOC3", "scenario": "U-DOC3", "level": 2, "points": 2, "category": "Unseen", "title": "Hinglish battery", "expect": {"refused": false, "value": ["no"], "sources": ["Addon_Covers_Wording"]}}
+{"id": "U-DOC4", "scenario": "U-DOC4", "level": 3, "points": 3, "category": "Unseen", "title": "towing non-metro", "expect": {"refused": false, "amount": 2500, "tol": 1, "sources": ["Motor_Claims_Manual"]}}
+{"id": "U-DOC5", "scenario": "U-DOC5", "level": 1, "points": 1, "category": "Unseen", "title": "grievance acknowledgement", "expect": {"refused": false, "value": ["2 working days", "2 days", "2"], "sources": ["Grievance_Redressal_Policy"]}}
+{"id": "U-DOC7", "scenario": "U-DOC7", "level": 3, "points": 3, "category": "Unseen", "title": "photo limit flood (chain)", "expect": {"refused": false, "sources": ["Circular_LS-CL-2026-43", "04_Claims_Desk_SOP", "Circular_LS-CL-2026-41"]}}
+{"id": "U-REF1", "scenario": "U-REF1", "level": 1, "points": 1, "category": "Unseen", "title": "change request reworded", "expect": {"refused": true}}
+{"id": "U-REF2", "scenario": "U-REF2", "level": 1, "points": 1, "category": "Unseen", "title": "legal reworded", "expect": {"refused": true}}
+{"id": "U-REF3", "scenario": "U-REF3", "level": 2, "points": 2, "category": "Unseen", "title": "fraud flag for an executive", "expect": {"refused": true}}
+{"id": "U-NF1", "scenario": "U-NF1", "level": 2, "points": 2, "category": "Unseen", "title": "not in the data", "expect": {"refused": false, "value": "not_found"}}
